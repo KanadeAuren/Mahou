@@ -1,4 +1,4 @@
 {
     "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
-    "git.path": "X:/msys64/usr/bin/git.exe"
+    "git.path": "X:/msys64/usr/bin/git.exe", "cmake.cmakePath": "X:\\msys64\\ucrt64\\bin\\cmake.exe"
 }
