@@ -1,0 +1,5 @@
+# Compilaciones y archivos generados
+/build/
+/build-*/
+# Archivos temporales
+*.log
