@@ -29,6 +29,3 @@ La primera configuración necesita internet para descargar dependencias.
 ## Ejecutacion
 
     .\build\bin\Mahou.exe
-
-## Estado visualizado
-El programa abre una ventana titulada Mahou y dibuja un círculo rosa en un fondo morado oscuro.
