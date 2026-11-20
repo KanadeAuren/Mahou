@@ -79,7 +79,7 @@ La tabla representa la organización acordada; debe contrastarse con la carpeta 
 - [Instrucciones de trabajo para asistentes](AGENTS.md).
 - Perfil académico simplificado: documento enviado al docente, conservado en `docs/` con su nombre real.
 
-Documentos previstos: `docs/Estado.md`, `docs/Decisiones.md` y `docs/Referencias/Diseno_Ampliado.md`. Se añadirán enlaces cuando existan. El perfil ampliado debe identificarse como borrador de referencia futura y mantenerse separado del perfil académico.
+Documentos previstos: `docs/Referencias/Diseno_Ampliado.md`. Se añadirán enlaces cuando existan. El perfil ampliado debe identificarse como borrador de referencia futura y mantenerse separado del perfil académico.
 
 ## Recursos y créditos
 

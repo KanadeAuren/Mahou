@@ -30,6 +30,7 @@ FetchContent_MakeAvailable(SFML)
 # Archivos del programa
 add_executable(Mahou
     src/main.cpp
+    src/ControlJuego.cpp
 )
 
 # Estándar a usar de C++
@@ -40,3 +41,4 @@ target_link_libraries(Mahou PRIVATE
     SFML::Graphics
     SFML::Audio
 )
+

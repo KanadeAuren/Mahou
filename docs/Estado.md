@@ -1,5 +1,9 @@
 # Mahou — Estado del proyecto
 
+## Comprobación del 20 de noviembre de 2026
+
+En Windows 11 con PowerShell, CMake falló al regenerar la compilación porque la caché apuntaba a un ejecutable de Git que ya no existía. Se corrigió la ruta en la carpeta `build/` existente y se volvió a habilitar la descarga de dependencias. La configuración de CMake terminó correctamente y, desde otra sesión de PowerShell, Ninja confirmó que el ejecutable estaba al día. También se compiló y enlazó el código actual reutilizando las dependencias locales. El procedimiento está en [Configuracion.md](Configuracion.md).
+
 ## Comprobación del 19 de noviembre de 2026
 
 Revisión en Windows 11, desde PowerShell en `X:\Proyectos\Mahou`. El código revisado corresponde al commit `a7087ba` de la rama `main`.
@@ -16,8 +20,17 @@ Las versiones, rutas y comandos están en [Configuracion.md](configuracion.md).
 
 ## Alcance implementado
 
-El prototipo se concentra en `main()`. Quedan pendientes `ejecutarJuego()` y la separación en módulos, así como el movimiento, el apuntado, la cámara, los disparos, los enemigos, las oleadas, el combate, los menús, la pausa, los resultados, las animaciones y las preferencias de audio.
+El prototipo se concentra en `main()`. Quedan pendientes la separación en módulos, así como el movimiento, el apuntado, la cámara, los disparos, los enemigos, las oleadas, el combate, los menús, la pausa, los resultados, las animaciones y las preferencias de audio.
 
-## Próximo paso
+## Implementado
+- Ciclo principal trasladado a ejecutarJuego(), en ControlJuego.cpp.
+- Declaración pública en ControlJuego.h.
+- main.cpp llama a ejecutarJuego().
+- ControlJuego.cpp incorporado al ejecutable mediante CMake.
 
-Preparar el ciclo de juego según el [diseño académico](diseno.md), empezando por delegar la coordinación a `ejecutarJuego()`. La verificación de una compilación desde cero queda pendiente.
+## Verificado
+- Compilación satisfactoria.
+- La ventana abre, conserva la escena de prueba y cierra correctamente.
+
+## Siguiente tarea
+- Incorporar movimiento del jugador.

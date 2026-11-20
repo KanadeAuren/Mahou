@@ -30,6 +30,14 @@ CMake configuró `Debug` con Ninja usando la carpeta `build/` existente y la cop
 
 El comando terminó correctamente. Ninja informó que el objetivo estaba al día y no recompiló archivos. `build/` queda excluido de Git mediante la regla `/build/` de `.gitignore`.
 
+## Recuperar una ruta de Git obsoleta
+
+Si CMake falla al preparar SFML con `Git_VERSION=''`, comprueba qué ejecutable de Git encuentra PowerShell y vuelve a guardarlo en la caché de CMake:
+
+    $gitMahou = (Get-Command git -CommandType Application).Source
+    cmake -S . -B build "-DGIT_EXECUTABLE=$gitMahou" -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
+    cmake --build build --parallel 4
+
 ## Ejecución
 
 Desde la raíz del proyecto:
