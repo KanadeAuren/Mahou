@@ -1,31 +1,39 @@
-# Configuracion del proyecto
+# Configuración del proyecto
 
-## Entorno
-- Sistema operativo: Windows 11
-- Editor: Visual Studio Code
-- Compilador: GCC mediante el uso de MSYS2 UCRT64
-- Compilación: CMake y Ninja.
-- Biblioteca: SFML 3.0.1
-- Arte: Aseprite
-- Control de versiones: Git
+## Entorno comprobado
 
+Comprobación del 19 de noviembre de 2026 desde PowerShell en Windows 11. La carpeta de trabajo es `X:\Proyectos\Mahou`.
 
-## Ubicaciones en el equipo
-- Proyecto: X:\Proyectos\Mahou
-- Herramientas: X:\msys64\ucrt64\bin
+| Herramienta | Versión | Ruta |
+| --- | --- | --- |
+| Git | 2.56.1 | `X:\msys64\usr\bin\git.exe` |
+| CMake | 4.5.0 | `X:\msys64\ucrt64\bin\cmake.exe` |
+| Ninja | 1.13.2 | `X:\msys64\ucrt64\bin\ninja.exe` |
+| G++ de MSYS2 UCRT64 | 16.2.0 (Rev7) | `X:\msys64\ucrt64\bin\g++.exe` |
+| GCC de MSYS2 UCRT64 | 16.2.0 | `X:\msys64\ucrt64\bin\gcc.exe` |
 
-## Configuracion
-Desde la carpeta del proyecto:
+Estas herramientas se resolvieron desde `PATH`. G++ informó el objetivo `x86_64-w64-mingw32`. Visual Studio Code y Aseprite son el editor y la herramienta de arte del proyecto.
+
+## Configuración
+
+Desde la raíz del proyecto:
 
     cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 
-Requiere las herramientas disponibles en PATH.
-La primera configuración necesita internet para descargar dependencias.
+`CMakeLists.txt` requiere CMake 3.28 o superior y C++17. Obtiene SFML 3.0.1 mediante Git con `FetchContent` y enlaza los componentes de gráficos y audio. La descarga requiere acceso a Internet si las fuentes de SFML aún no están disponibles localmente.
 
-## Compilacion
+CMake configuró `Debug` con Ninja usando la carpeta `build/` existente y la copia local de SFML en `build/_deps/sfml-src`.
+
+## Compilación
 
     cmake --build build --parallel 4
 
-## Ejecutacion
+El comando terminó correctamente. Ninja informó que el objetivo estaba al día y no recompiló archivos. `build/` queda excluido de Git mediante la regla `/build/` de `.gitignore`.
+
+## Ejecución
+
+Desde la raíz del proyecto:
 
     .\build\bin\Mahou.exe
+
+El ejecutable está en `X:\Proyectos\Mahou\build\bin\Mahou.exe`. El estudiante confirmó que abre correctamente.
