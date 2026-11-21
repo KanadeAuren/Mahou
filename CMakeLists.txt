@@ -31,6 +31,10 @@ FetchContent_MakeAvailable(SFML)
 add_executable(Mahou
     src/main.cpp
     src/ControlJuego.cpp
+    src/Entrada.cpp
+    src/Entidades.cpp
+    src/combate.cpp
+    src/Presentacion.cpp
 )
 
 # Estándar a usar de C++

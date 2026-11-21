@@ -124,6 +124,8 @@ El comportamiento base es la persecución hacia la posición del jugador. Se nor
 
 Las oleadas dependen del tiempo de partida, de un temporizador para la siguiente aparición y de los controles de apariciones especiales. No deben generarse enemigos una vez por fotograma solo porque se haya superado un umbral temporal.
 
+La generación preliminar de enemigos comunes intenta colocar un enemigo cada 2 segundos de simulación. Cada turno acepta hasta 30 posiciones aleatorias. El enemigo debe quedar completamente dentro del mapa y fuera de un círculo centrado en el jugador, con radio provisional de 350 unidades. Si se agotan los intentos, se esperan otros 2 segundos antes de volver a intentar. Si ya hay 10 enemigos simultáneos, se omite el turno.
+
 `minijefesGenerados` y `jefeGenerado` permiten registrar las apariciones especiales realizadas. El número de minijefes, sus momentos de aparición, las cantidades por oleada y la ubicación de generación quedan pendientes.
 
 Esta versión no compromete ataques a distancia enemigos, fases del jefe ni patrones especiales. Cualquier incorporación de ese tipo debe acordarse expresamente.
@@ -147,7 +149,7 @@ Durante la pausa se siguen atendiendo eventos y dibujando la escena y la interfa
 
 ## 8. Organización modular y datos
 
-La lógica propia se organiza mediante funciones y estructuras de datos en C++17, distribuidas en archivos `.hpp` y `.cpp`. Se utiliza SFML para ventana, gráficos, entrada y audio. El uso de tipos de SFML no implica desarrollar una arquitectura propia basada en herencia.
+La lógica propia se organiza mediante funciones y estructuras de datos en C++17, distribuidas en archivos `.h` y `.cpp`. Se utiliza SFML para ventana, gráficos, entrada y audio. El uso de tipos de SFML no implica desarrollar una arquitectura propia basada en herencia.
 
 `main()` inicia la ejecución mediante `ejecutarJuego()`. El módulo de control coordina los demás módulos; las funciones reciben los datos que necesitan mediante parámetros y resultados, evitando variables globales de estado.
 

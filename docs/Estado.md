@@ -20,14 +20,27 @@ Las versiones, rutas y comandos están en [Configuracion.md](configuracion.md).
 
 ## Alcance implementado
 
-El prototipo se coordina desde `ejecutarJuego()`. Quedan pendientes la separación en módulos de la lógica de juego, la cámara, los disparos, los enemigos, las oleadas, el combate, los menús, la pausa, los resultados, las animaciones y las preferencias de audio.
+El prototipo se coordina desde `ejecutarJuego()`. Tiene movimiento, apuntado, disparo básico y enemigos de prueba que aparecen, persiguen al jugador y reciben daño. Quedan pendientes la cámara, el daño al jugador, las oleadas, los menús, la pausa, los resultados, las animaciones y las preferencias de audio.
+
+## Módulos actuales
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| `ControlJuego.cpp` | Ventana, eventos y orden de actualización y dibujo. |
+| `DatosPartida.h` | Estructuras compartidas del jugador, los blancos, los proyectiles y la partida. |
+| `Entrada.cpp` | Dirección a partir de WASD y apuntado a partir del cursor. |
+| `Entidades.cpp` | Movimiento y límites del jugador, persecución y generación de blancos. |
+| `combate.cpp` | Creación y actualización de proyectiles, colisiones, daño y retirada de blancos derrotados. |
+| `Presentacion.cpp` | Preparación de figuras y dibujo a partir del estado de la partida. |
+
+El 20 de noviembre de 2026, `cmake --build build --parallel 4` regeneró la configuración, compiló los módulos con Ninja y enlazó `Mahou.exe` en Windows 11. Esta comprobación cubrió la compilación y el enlace.
 
 ## Implementado
 - Ciclo principal trasladado a ejecutarJuego(), en ControlJuego.cpp.
 - Declaración pública en ControlJuego.h.
 - main.cpp llama a ejecutarJuego().
 - ControlJuego.cpp incorporado al ejecutable mediante CMake.
-- Movimiento preliminar con WASD en `ControlJuego.cpp`. El círculo se desplaza a 1000 unidades por segundo, con dirección normalizada y límites provisionales.
+- Movimiento preliminar con WASD. El círculo se desplaza a 1000 unidades por segundo, con dirección normalizada y límites provisionales.
 - `Jugador` guarda posición, dirección de apuntado, radio y velocidad. `Partida` contiene al jugador y el tamaño de la escena.
 - `obtenerApuntado()` convierte la posición del ratón a coordenadas del mundo y conserva la última dirección válida cuando el cursor coincide con el centro del jugador. Un círculo rojo dentro del jugador muestra esa dirección.
 
@@ -46,6 +59,12 @@ El prototipo se coordina desde `ejecutarJuego()`. Quedan pendientes la separaci�
 - El clic izquierdo lanza un proyectil que conserva la velocidad y la dirección del disparo. Al agotarse su tiempo de vida, se marca inactivo y se retira antes del dibujo.
 - El proyectil viaja a 1800 unidades por segundo, dura 1,5 segundos y tiene un radio de colisión de 8 unidades. Si su hitbox toca o rebasa un borde de la escena, el proyectil se desactiva y se retira antes de dibujarlo.
 - En Windows 11 se compiló y enlazó con CMake. Una prueba aislada comprobó el contacto con los cuatro bordes, la retirada de un proyectil que nace solapado con una pared y la expiración dentro de la escena. Queda pendiente la comprobación visual.
-- Un blanco fijo de radio 35 y vida inicial 50 recibe 20 de daño por impacto. El proyectil se consume al tocarlo y el blanco sale de la simulación y del dibujo al llegar a cero.
+- Los blancos tienen radio 35 y vida inicial 90. Cada proyectil daña en 20 al primer blanco vivo de su trayectoria y se consume. El blanco sale de la simulación y del dibujo al llegar a cero.
+- El jugador se pinta de naranja mientras su hitbox toca la de un blanco vivo y vuelve a rosa al separarse. El contacto es una señal visual provisional.
 - En Windows 11 se compiló y enlazó el cambio. Una prueba aislada verificó el disparo que pasa de largo, el contacto entre fotogramas, la secuencia de vida 50 → 30 → 10 → 0 y que el blanco derrotado deja de consumir proyectiles. Queda pendiente comprobarlo en pantalla.
+- La versión de cuatro blancos compiló y enlazó. Una prueba aislada verificó el contacto tangente con el jugador, la exclusión de blancos derrotados y que cada disparo daña al primer blanco vivo que cruza.
+- Los blancos se almacenan en un `std::vector<Blanco>`. Al llegar a cero de vida, el blanco se destruye como elemento del vector y su espacio queda disponible para reutilizarse. La compilación y una prueba aislada confirmaron que se reduce el tamaño del vector y un segundo disparo del mismo fotograma puede alcanzar al blanco siguiente.
+- La escena empieza vacía y cada 2 segundos intenta generar un blanco en una posición aleatoria. Su círculo debe quedar dentro de la escena y fuera de la zona de 350 unidades del jugador. Un turno con 30 intentos fallidos vuelve a esperar 2 segundos. La compilación y una prueba aislada verificaron los tiempos, el máximo de intentos y los límites de aparición.
+- Un contorno rojo muestra la zona de generación alrededor del jugador. El máximo provisional es de 10 blancos simultáneos. Una prueba aislada verificó que se omiten las apariciones al llegar al máximo y se reanudan en el siguiente turno con espacio. El cambio compiló y enlazó.
+- Los blancos persiguen al jugador a una rapidez provisional de 300 unidades por segundo. El movimiento usa `deltaTime` y se detiene si alcanzan su posición. La compilación y una prueba aislada verificaron la rapidez en diagonal, el cambio de dirección y el contacto sin rebasar al jugador. Queda pendiente comprobar la persecución en pantalla.
 - En Windows 11 se compiló y enlazó con CMake. Una prueba aislada de la actualización comprobó el avance mientras el proyectil está activo y la retirada al vencer, al sobrepasar la duración o al estar ya inactivo. La desaparición en pantalla queda pendiente de comprobación visual.
