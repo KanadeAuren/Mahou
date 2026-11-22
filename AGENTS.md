@@ -40,7 +40,8 @@ Si falta un documento, indicarlo sin inventar su contenido. Si hay contradiccion
 - Usar `deltaTime` para movimiento y temporizadores; cada temporizador debe actualizarse en un único lugar.
 - Respetar la pausa: congelar la simulación y mantener operativa la interfaz.
 - Conservar los recursos mientras los objetos gráficos o sonoros los utilicen.
-- La persistencia académica comprende únicamente preferencias de audio.
+- La persistencia académica abarca preferencias de audio y el historial binario de partidas terminadas. El menú permite consultar mejores partidas y estadísticas.
+- Mantener el modelo y la lógica del juego independientes de SFML. Usar tipos propios de C++ para posiciones y velocidades y reservar las llamadas a SFML para entrada, presentación y audio.
 - Trabajar con la versión de SFML configurada en el proyecto. No copiar interfaces de SFML 2 sin comprobar su compatibilidad con SFML 3.
 
 ## Convenciones y mantenimiento

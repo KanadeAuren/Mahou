@@ -16,5 +16,4 @@ struct Presentacion
 };
 
 Presentacion prepararPresentacion(const Jugador& jugador);
-void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion,
-                   bool jugadorEnContacto);
+void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion);

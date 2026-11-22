@@ -6,10 +6,15 @@
 
 struct Jugador
 {
+    static constexpr float duracionInvulnerabilidad = 1.f;
+
     sf::Vector2f posicion;
     sf::Vector2f direccionApuntado{1.f, 0.f};
     float radio = 25.f;
     float velocidad = 1000.f;
+    int vidaMaxima = 100;
+    int vidaActual = vidaMaxima;
+    float tiempoInvulnerabilidad = 0.f;
 };
 
 struct Proyectil
@@ -33,6 +38,14 @@ struct Blanco
     sf::Vector2f posicion;
     sf::Vector2f velocidad{};
     int vidaActual = 90;
+    int danoContacto = 20;
+};
+
+enum class ResultadoPartida
+{
+    EnCurso,
+    Victoria,
+    Derrota
 };
 
 struct Partida
@@ -47,4 +60,5 @@ struct Partida
     std::vector<Blanco> blancos;
     std::vector<Proyectil> proyectiles;
     float tiempoHastaGeneracion = intervaloGeneracion;
+    ResultadoPartida resultado = ResultadoPartida::EnCurso;
 };

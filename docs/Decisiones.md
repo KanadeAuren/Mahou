@@ -57,7 +57,7 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 
 ## D-005 — Limitar la persistencia a las preferencias de audio
 
-**Estado:** vigente.
+**Estado:** sustituida por D-008.
 
 **Decisión:** guardar únicamente el volumen de música y el volumen de efectos en la versión académica.
 
@@ -84,6 +84,20 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 **Motivo:** permitir retomar el trabajo a partir de archivos vigentes sin depender del historial completo de conversaciones.
 
 **Consecuencia:** los comandos se mantienen en `Configuracion.md`; las reglas previstas, en `Diseno.md`; el funcionamiento documentado y sus verificaciones, en `Estado.md`; los motivos de acuerdos importantes, aquí. El README no duplica el seguimiento detallado y el perfil enviado se conserva como referencia académica.
+
+## D-008 — Incorporar el historial binario de partidas
+
+**Estado:** vigente.
+
+**Decisión:** guardar un registro por partida terminada y ofrecer dos cálculos en el menú principal. Las mejores partidas se ordenan por tiempo de supervivencia. Las estadísticas muestran partidas jugadas, porcentaje de victorias y tiempo promedio por jugador.
+
+**Motivo:** atender las observaciones de la revisión 1 del perfil SIS-112. [Observaciones del perfil](OBSERVACIONES_Perfil_Ruiz.docx)
+
+## D-009 — Independizar el modelo y la lógica de SFML
+
+**Estado:** vigente. Precisa la decisión D-004.
+
+**Decisión:** representar el estado con tipos de C++ y confinar SFML a entrada, presentación y audio. La lógica, el historial y los cálculos deben quedar listos en la semana 3. Los recursos multimedia se incorporan después.
 
 ## Cuestiones todavía abiertas
 

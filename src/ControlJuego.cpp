@@ -34,7 +34,8 @@ void ejecutarJuego()
             }
 
             const auto* clic = evento->getIf<sf::Event::MouseButtonPressed>();
-            if (clic && clic->button == sf::Mouse::Button::Left && ventana.hasFocus())
+            if (partida.resultado == ResultadoPartida::EnCurso &&
+                clic && clic->button == sf::Mouse::Button::Left && ventana.hasFocus())
             {
                 const sf::Vector2f direccion = obtenerApuntado(ventana, jugador, clic->position);
                 crearProyectil(partida, direccion);
@@ -45,15 +46,19 @@ void ejecutarJuego()
             break;
 
         const float deltaTime = relojFotograma.restart().asSeconds();
-        if (ventana.hasFocus())
+        if (partida.resultado == ResultadoPartida::EnCurso && ventana.hasFocus())
         {
             actualizarJugador(partida, obtenerDireccionMovimiento(), deltaTime);
             jugador.direccionApuntado = obtenerApuntado(ventana, jugador, sf::Mouse::getPosition(ventana));
             actualizarBlancos(partida, deltaTime);
             actualizarProyectiles(partida, deltaTime);
-            actualizarGeneracion(partida, deltaTime, generador);
+            actualizarDanioContacto(partida, deltaTime);
+            if (jugador.vidaActual == 0)
+                partida.resultado = ResultadoPartida::Derrota;
+            else
+                actualizarGeneracion(partida, deltaTime, generador);
         }
 
-        dibujarPartida(ventana, partida, presentacion, jugadorTocaBlanco(partida));
+        dibujarPartida(ventana, partida, presentacion);
     }
 }

@@ -22,6 +22,7 @@ El funcionamiento comprobado, los problemas conocidos y la próxima tarea se doc
 - Menú, ajustes de audio, pausa y resultados.
 - Animaciones, música y efectos de sonido.
 - Persistencia local de las preferencias de volumen.
+- Historial binario de partidas terminadas, mejores partidas por tiempo y estadísticas por jugador.
 
 Las clases adicionales, ataques cargados, habilidades, experiencia, niveles, economía y equipamiento pertenecen al diseño ampliado. No forman parte del compromiso académico vigente.
 
@@ -76,6 +77,7 @@ La tabla representa la organización acordada; debe contrastarse con la carpeta 
 
 - [Configuración del entorno y ejecución](docs/Configuracion.md).
 - [Diseño de la versión académica](docs/Diseno.md).
+- [Observaciones de la revisión del perfil](docs/OBSERVACIONES_Perfil_Ruiz.docx).
 - [Instrucciones de trabajo para asistentes](AGENTS.md).
 - Perfil académico simplificado: documento enviado al docente, conservado en `docs/` con su nombre real.
 

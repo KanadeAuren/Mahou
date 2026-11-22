@@ -10,7 +10,7 @@ Revisión en Windows 11, desde PowerShell en `X:\Proyectos\Mahou`. El código re
 
 | Comprobación | Resultado |
 | --- | --- |
-| Código fuente | `src/main.cpp` configura una ventana de 1280 × 720 titulada **Mahou**, dibuja un círculo rosa sobre fondo morado oscuro y atiende el evento de cierre. |
+| Código fuente | `src/main.cpp` configura una ventana de 1980 × 1080 titulada **Mahou**, dibuja un círculo rosa sobre fondo morado oscuro y atiende el evento de cierre. |
 | Configuración | CMake generó correctamente los archivos de Ninja en modo `Debug` usando la carpeta `build/` existente. |
 | Compilación | El comando terminó correctamente. Ninja encontró el ejecutable al día y no recompiló archivos. |
 | Ejecución | El estudiante confirmó que `build/bin/Mahou.exe` abre correctamente. La comprobación en ejecución se limita a la apertura. |
@@ -20,7 +20,7 @@ Las versiones, rutas y comandos están en [Configuracion.md](configuracion.md).
 
 ## Alcance implementado
 
-El prototipo se coordina desde `ejecutarJuego()`. Tiene movimiento, apuntado, disparo básico y enemigos de prueba que aparecen, persiguen al jugador y reciben daño. Quedan pendientes la cámara, el daño al jugador, las oleadas, los menús, la pausa, los resultados, las animaciones y las preferencias de audio.
+El prototipo se coordina desde `ejecutarJuego()`. Tiene movimiento, apuntado, disparo básico y enemigos de prueba que aparecen, persiguen al jugador, reciben daño e infligen daño por contacto. Quedan pendientes la cámara, las oleadas, los menús, la pausa, los resultados, las animaciones y las preferencias de audio.
 
 ## Módulos actuales
 
@@ -52,7 +52,9 @@ El 20 de noviembre de 2026, `cmake --build build --parallel 4` regeneró la conf
 - El apuntado compiló y enlazó en Windows 11. En ejecución se observó el indicador rojo dentro del jugador, del lado del cursor. El caso del cursor sobre el centro se revisó en el código.
 
 ## Próximo paso
-- Continuar con el comportamiento de los enemigos.
+
+- Migrar el modelo y la lógica a tipos propios de C++. La revisión del código mostró que `DatosPartida.h`, Entidades y Combate todavía usan `sf::Vector2f`.
+- Completar las oleadas y los resultados, e implementar el historial binario y sus dos consultas de menú. Los prototipos, algoritmos y pruebas de referencia se documentaron en [Diseno.md](diseno.md). Quedan pendientes de implementación y verificación.
 
 ## Disparo básico y duración
 
@@ -60,7 +62,10 @@ El 20 de noviembre de 2026, `cmake --build build --parallel 4` regeneró la conf
 - El proyectil viaja a 1800 unidades por segundo, dura 1,5 segundos y tiene un radio de colisión de 8 unidades. Si su hitbox toca o rebasa un borde de la escena, el proyectil se desactiva y se retira antes de dibujarlo.
 - En Windows 11 se compiló y enlazó con CMake. Una prueba aislada comprobó el contacto con los cuatro bordes, la retirada de un proyectil que nace solapado con una pared y la expiración dentro de la escena. Queda pendiente la comprobación visual.
 - Los blancos tienen radio 35 y vida inicial 90. Cada proyectil daña en 20 al primer blanco vivo de su trayectoria y se consume. El blanco sale de la simulación y del dibujo al llegar a cero.
-- El jugador se pinta de naranja mientras su hitbox toca la de un blanco vivo y vuelve a rosa al separarse. El contacto es una señal visual provisional.
+- El jugador empieza con 100 de vida y cada contacto válido con un blanco le resta 20. Tras un golpe no letal, se pinta de verde durante 1 segundo de invulnerabilidad. La vida actual se muestra en la esquina superior izquierda y se limita a cero.
+- Al llegar a cero de vida, `Partida::resultado` cambia de `EnCurso` a `Derrota`. Se detienen la simulación y los controles de juego. La escena sigue dibujándose con el mensaje «Derrota» y la ventana se puede cerrar.
+- La versión con derrota compiló y enlazó en Windows 11. Una prueba aislada confirmó el estado inicial y que un golpe letal deja la vida en cero. La ventana de prueba dejó de estar disponible antes de que se pudiera verificar el mensaje en pantalla.
+- El cambio compiló y enlazó en Windows 11. Una prueba aislada verificó el daño único ante contactos simultáneos, la expiración de la protección y la vida negativa. En ejecución se observó el contador con valores negativos. El color verde quedó pendiente de confirmar visualmente.
 - En Windows 11 se compiló y enlazó el cambio. Una prueba aislada verificó el disparo que pasa de largo, el contacto entre fotogramas, la secuencia de vida 50 → 30 → 10 → 0 y que el blanco derrotado deja de consumir proyectiles. Queda pendiente comprobarlo en pantalla.
 - La versión de cuatro blancos compiló y enlazó. Una prueba aislada verificó el contacto tangente con el jugador, la exclusión de blancos derrotados y que cada disparo daña al primer blanco vivo que cruza.
 - Los blancos se almacenan en un `std::vector<Blanco>`. Al llegar a cero de vida, el blanco se destruye como elemento del vector y su espacio queda disponible para reutilizarse. La compilación y una prueba aislada confirmaron que se reduce el tamaño del vector y un segundo disparo del mismo fotograma puede alcanzar al blanco siguiente.

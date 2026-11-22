@@ -1,6 +1,6 @@
 # Mahou — Diseño de la versión académica
 
-Alcance de este documento: describe el diseño vigente de la versión académica de Mahou, correspondiente a "Perfil_Academico.docx". Las características futuras se documentan por separado en Diseno_Ampliado.md y no forman parte de las tareas actuales salvo indicación expresa.
+Este documento describe la versión académica de Mahou tras la revisión del perfil. Recoge las correcciones solicitadas para la entrega conjunta del perfil corregido y el Avance 1. [Observaciones del perfil](OBSERVACIONES_Perfil_Ruiz.docx)
 
 Fuera de esta versión: selección de clases, ataques cargados, habilidades especiales, experiencia, subidas de nivel, dinero, cofres, compras, pasivos y amuletos.
 
@@ -9,7 +9,7 @@ Fecha de redacción: 19 de noviembre de 2026.
 
 ## 1. Propósito y alcance vigente
 
-Este documento describe cómo debe funcionar la versión académica de Mahou. Su referencia es el perfil simplificado enviado al docente, denominado Perfil_Academico.docx en la organización propuesta de documentación. El archivo fuente utilizado para esta redacción es Perfil_Academico.docx.
+El perfil académico originalmente enviado se conserva como referencia. Las observaciones de la revisión 1 se incorporan en este diseño. [Perfil original](Perfil_Academico.docx)
 
 El contenido describe el comportamiento previsto, no el estado de implementación. El funcionamiento comprobado, los errores y la siguiente tarea se registrarán en Estado.md; el entorno y los comandos de compilación y ejecución corresponden a Configuracion.md.
 
@@ -26,13 +26,20 @@ Las ampliaciones se documentarán por separado en Diseno_Ampliado.md. No deben i
 - Menú principal, ajustes de audio, indicadores de partida, pausa y resultados.
 - Animaciones, música y efectos de sonido.
 - Lectura, validación y almacenamiento local de las preferencias de volumen.
+- Registro binario de partidas finalizadas y consultas de mejores partidas y estadísticas desde el menú.
 
 ## Excluido:
-Selección de clases, Aventurera, ataques cargados, habilidades especiales, experiencia, subidas de nivel, puntos de mejora, dinero, cofres, compras, inventario, pasivos y amuletos. Tampoco se incluyen guardado y reanudación de partidas, historial de resultados, multijugador, servicios en línea ni bases de datos.  
+Selección de clases, Aventurera, ataques cargados, habilidades especiales, experiencia, subidas de nivel, puntos de mejora, dinero, cofres, compras, inventario, pasivos y amuletos. También quedan fuera la reanudación de sesiones, el multijugador, los servicios en línea y las bases de datos.
 
 No se añadirán estructuras o campos para estas funciones excluidas únicamente para anticipar su posible implementación futura.
 
 ## 2. Concepto del juego
+
+### Identificación del problema
+
+Mahou debe representar el estado de una sesión y actualizarlo a partir de las acciones del jugador y el tiempo de simulación. El programa debe determinar cuándo dos entidades entran en contacto, aplicar daño según las reglas de combate y aumentar la dificultad mediante una secuencia de oleadas. Al finalizar una sesión, debe conservar el desempeño obtenido para que el jugador pueda consultar y comparar partidas entre ejecuciones.
+
+El menú principal ofrece **Jugar**, **Mejores partidas**, **Estadísticas**, **Ajustes de música**, **Ajustes de efectos** y **Salir**. Al iniciar una sesión se solicita el nombre del jugador. Las mejores partidas se ordenan por tiempo de supervivencia y las estadísticas se calculan para el nombre consultado.
 Mahou es un videojuego individual de acción y supervivencia en dos dimensiones, con vista superior y ambientación fantástica. El jugador controla una hechicera que se desplaza por un mapa, apunta con el cursor y dispara contra enemigos que la persiguen.
 
 El objetivo es mantenerse con vida hasta enfrentar y derrotar al jefe final. La partida termina con victoria al derrotarlo o con derrota cuando la vida de la hechicera llega a cero. Eliminar enemigos comunes o minijefes no otorga experiencia, dinero ni objetos en esta versión.
@@ -103,11 +110,15 @@ Cuando un enemigo llega a cero de vida, se desactiva y deja de moverse o causar 
 ## 5.4. Contacto e invulnerabilidad
 Un enemigo activo puede dañar a la hechicera por contacto cuando su temporizador de invulnerabilidad está en cero. Después de aplicar el daño se activa un período de invulnerabilidad que impide recibir nuevos golpes, incluso de otros enemigos.
 
-El temporizador disminuye con `deltaTime` y no puede quedar negativo. Su duración es un parámetro de balance pendiente. La presentación debe permitir reconocer que el personaje recibió daño y está temporalmente protegido.
+El temporizador disminuye con `deltaTime` hasta cero. La invulnerabilidad dura 1 segundo y el cuerpo del jugador se dibuja en verde durante ese tiempo. La vida actual aparece en la esquina superior izquierda.
+
+En el prototipo, el jugador empieza con 100 puntos de vida y cada blanco inflige 20 por contacto. La vida se limita a un mínimo de cero.
 
 ## 5.5. Finalización
 
 La victoria corresponde a la derrota del jefe final; la derrota, a la vida del jugador igual a cero. Una vez fijado el resultado, no se siguen actualizando el combate ni el tiempo de la sesión.
+
+El prototipo inicia en `EnCurso` y pasa a `Derrota` al agotar la vida. La ventana conserva la escena congelada, muestra el mensaje «Derrota» y sigue atendiendo el evento de cierre.
 
 La prioridad cuando ambos hechos ocurran en una misma actualización está pendiente de decisión y deberá fijarse antes de cerrar las pruebas de finalización.
 
@@ -151,6 +162,8 @@ Durante la pausa se siguen atendiendo eventos y dibujando la escena y la interfa
 
 La lógica propia se organiza mediante funciones y estructuras de datos en C++17, distribuidas en archivos `.h` y `.cpp`. Se utiliza SFML para ventana, gráficos, entrada y audio. El uso de tipos de SFML no implica desarrollar una arquitectura propia basada en herencia.
 
+El modelo y la lógica se podrán compilar y probar sin SFML. Posición, dirección y velocidad se representarán con `struct Vector2 { float x; float y; };`. `Jugador`, `Enemigo`, `Proyectil` y `Partida` usarán ese tipo y tipos estándar de C++. Entrada entregará acciones y coordenadas propias al núcleo. Presentación realizará la conversión a tipos gráficos de SFML y la transformación entre pantalla y mundo. Las llamadas a SFML para ventana, eventos, gráficos y sonido quedarán en sus módulos de presentación, entrada y audio. `main()` contendrá únicamente declaraciones y llamadas.
+
 `main()` inicia la ejecución mediante `ejecutarJuego()`. El módulo de control coordina los demás módulos; las funciones reciben los datos que necesitan mediante parámetros y resultados, evitando variables globales de estado.
 
 | Módulo | Responsabilidad |
@@ -162,6 +175,7 @@ La lógica propia se organiza mediante funciones y estructuras de datos en C++17
 | Presentación | Actualizar cámara y animaciones y dibujar escenario, entidades e interfaz. |
 | Recursos y audio | Cargar y conservar recursos, reproducir música y efectos y aplicar los volúmenes. |
 | Configuración | Leer, validar y guardar las preferencias locales de audio. |
+| Historial | Registrar partidas terminadas y calcular mejores partidas y estadísticas. |
 
 
 Cada dato tendrá un responsable de actualización: por ejemplo, los temporizadores de ataque e invulnerabilidad pertenecen a combate y no deben reducirse también en entidades. El dibujo no modifica la salud, las apariciones ni el resultado.
@@ -208,7 +222,26 @@ La música y los efectos tienen controles de volumen independientes. Debe ser po
 
 ## 10. Preferencias y persistencia
 
-Solo se guardan `volumenMusica` y `volumenEfectos`, dentro del rango de 0 a 100. Al iniciar, se intenta leer el archivo local; si está ausente o contiene datos inválidos, se aplican valores predeterminados a los datos afectados.
+### Historial binario
+
+Al pasar de `EnCurso` a `Victoria` o `Derrota`, el programa añade un único registro a `historial.bin`. El guardado se intenta en la transición de resultado. El archivo se consulta al abrir las opciones de historial del menú. Si falta, se presenta un historial vacío. Los errores de lectura o escritura se comunican y los registros truncados se rechazan.
+
+```cpp
+struct RegistroPartida
+{
+    char nombreJugador[32];
+    ResultadoPartida resultado;
+    float tiempoSupervivencia;
+    int oleadaAlcanzada;
+    int enemigosDerrotados;
+};
+```
+
+El nombre debe dejar espacio para el terminador. El registro usa campos de tamaño fijo en el archivo y se serializa campo por campo para evitar depender del relleno del struct. El tiempo se mide en segundos de simulación, la oleada es la última iniciada y el contador de enemigos aumenta al retirarlos por derrota. La sesión activa permanece en memoria.
+
+### Preferencias de audio
+
+El archivo de preferencias guarda `volumenMusica` y `volumenEfectos`, dentro del rango de 0 a 100. Al iniciar, se intenta leer el archivo local. Si está ausente o contiene datos inválidos, se aplican valores predeterminados a los datos afectados.
 
 Los cambios de volumen se aplican a la reproducción. Al salir se conservan las preferencias; también se contempla guardarlas al confirmar cambios. El formato, la ruta, los valores predeterminados y el momento concreto de escritura se definirán al implementar configuración.
 
@@ -229,7 +262,95 @@ El plan académico de pruebas es la referencia de validación. El diseño debe p
 - Los volúmenes 30 y 70 se recuperan tras cerrar y abrir; datos inválidos recurren a valores predeterminados.
 Los números de estos ejemplos son datos de prueba, no estadísticas definitivas del juego.
 
-## 12. Decisiones pendientes
+## 12. Prototipos de la lógica y procesos
+
+Los siguientes contratos se proponen para la revisión del perfil. Los parámetros sin `&` se pasan por valor, `&` permite modificar el dato y `const &` presta acceso de lectura. Los tipos de la tabla son propios del programa o de la biblioteca estándar.
+
+`EntradaPartida` contiene la dirección de movimiento, las coordenadas de apuntado y la solicitud de ataque. `PlanOleada` contiene el instante de inicio y las cantidades por tipo de enemigo. `EstadisticasJugador` contiene un entero para la cantidad de partidas y dos valores decimales para el porcentaje de victorias y el tiempo promedio.
+
+| Clasificación | Prototipo | Entrada y resultado |
+| --- | --- | --- |
+| Ingresar | `EntradaPartida leerEntrada(const EstadoJuego& estado);` | Lee las acciones y devuelve movimiento, apuntado y solicitud de ataque. |
+| Calcular | `void actualizarMovimiento(Partida& partida, const EntradaPartida& entrada, float deltaTime);` | Actualiza las posiciones y aplica los límites del mapa. |
+| Decidir | `bool colisionanCirculos(Vector2 centroA, float radioA, Vector2 centroB, float radioB);` | Devuelve si las áreas se tocan o solapan. |
+| Calcular | `bool aplicarDanioContacto(Jugador& jugador, const Enemigo& enemigo);` | Aplica daño si procede y devuelve si hubo un golpe. |
+| Calcular | `void actualizarInvulnerabilidad(Jugador& jugador, float deltaTime);` | Reduce el temporizador hasta cero. |
+| Calcular | `void agregarEnemigo(Partida& partida, const Enemigo& enemigo);` | Inserta un enemigo en el vector con `push_back`. |
+| Calcular | `void agregarProyectil(Partida& partida, const Proyectil& proyectil);` | Inserta un proyectil en el vector con `push_back`. |
+| Calcular | `void actualizarProyectiles(Partida& partida, float deltaTime);` | Desplaza proyectiles, resuelve impactos y marca entidades inactivas. |
+| Calcular | `void retirarInactivos(Partida& partida);` | Elimina de los vectores enemigos y proyectiles inactivos con `erase`. |
+| Decidir | `void actualizarOleadas(Partida& partida, const std::vector<PlanOleada>& plan, float deltaTime, std::mt19937& generador);` | Consulta el plan, actualiza el reloj y genera enemigos cuando corresponde. |
+| Decidir | `ResultadoPartida determinarResultado(const Partida& partida);` | Devuelve el resultado a partir de la vida del jugador y el estado del jefe. |
+| Archivo | `bool registrarPartida(const std::string& ruta, const RegistroPartida& registro);` | Añade un registro binario y devuelve si se escribió correctamente. |
+| Archivo | `bool leerHistorial(const std::string& ruta, std::vector<RegistroPartida>& registros);` | Carga los registros por referencia y devuelve si la lectura fue válida. |
+| Calcular | `std::vector<RegistroPartida> ordenarMejoresPartidas(std::vector<RegistroPartida> registros);` | Ordena la copia por tiempo descendente y devuelve la tabla. |
+| Calcular | `EstadisticasJugador calcularEstadisticas(const std::vector<RegistroPartida>& registros, const std::string& nombre);` | Devuelve partidas jugadas, porcentaje de victorias y tiempo promedio del nombre consultado. |
+| Mostrar | `void mostrarPartida(const Partida& partida);` | Dibuja el estado recibido. |
+| Mostrar | `void mostrarMejoresPartidas(const std::vector<RegistroPartida>& registros);` | Presenta la tabla ordenada desde el menú. |
+| Mostrar | `void mostrarEstadisticas(const EstadisticasJugador& estadisticas);` | Presenta los resultados del cálculo desde el menú. |
+
+```text
+Colisión circular
+  dx = centroA.x - centroB.x
+  dy = centroA.y - centroB.y
+  devolver dx² + dy² <= (radioA + radioB)²
+
+Daño de contacto e invulnerabilidad
+  reducir el tiempo de invulnerabilidad hasta un mínimo de 0
+  si el tiempo sigue siendo mayor que 0, terminar
+  recorrer los enemigos activos
+    si su círculo toca al jugador
+      daño = máximo(0, daño de contacto - defensa del jugador)
+      si daño es mayor que 0
+        vida = máximo(0, vida - daño)
+        si vida es mayor que 0, iniciar 1 segundo de invulnerabilidad
+        terminar el recorrido
+
+Programación de oleadas
+  si la partida está pausada o terminada, terminar
+  acumular deltaTime en el reloj de partida
+  para cada oleada pendiente cuyo instante programado ya se alcanzó
+    actualizar la oleada alcanzada y registrar sus enemigos pendientes
+    marcar la oleada como iniciada una sola vez
+  al vencer el temporizador de generación
+    si hay cupo, intentar hasta 30 posiciones para el siguiente enemigo pendiente
+    si hay posición válida, agregar el enemigo y descontarlo de los pendientes
+    reiniciar la espera de 2 segundos
+  registrar las apariciones especiales para impedir duplicados
+
+Mejores partidas
+  copiar los registros leídos
+  ordenar la copia por tiempo de supervivencia de mayor a menor
+  conservar el orden de registro en los empates
+  devolver la tabla ordenada
+
+Estadísticas del jugador
+  iniciar conteo, victorias y suma de tiempos en 0
+  recorrer los registros del nombre consultado
+    sumar 1 al conteo y acumular el tiempo de supervivencia
+    si el resultado es Victoria, sumar 1 a las victorias
+  si el conteo es 0, devolver cero en los tres campos
+  devolver conteo, 100 × victorias / conteo y suma de tiempos / conteo
+```
+
+## 13. Pruebas de historial y cronograma
+
+| Caso | Datos y procedimiento | Resultado esperado |
+| --- | --- | --- |
+| Historial binario | Registrar una victoria de Ana de 90 s, oleada 4 y 12 enemigos. Cerrar y reabrir. | Aparece un único registro con los cinco campos intactos. |
+| Mejores partidas | Guardar partidas en orden de 45, 90 y 60 s. | El menú muestra 90, 60 y 45 s. |
+| Estadísticas | Ana tiene victoria de 90 s, derrota de 45 s y victoria de 60 s. Luis tiene una derrota de 120 s. | Ana tiene 3 partidas, 66,67 % de victorias y 65 s de promedio. |
+| Historial vacío | Abrir las consultas sin archivo o con un nombre sin coincidencias. | Tabla vacía o tres estadísticas en cero, según la consulta. |
+
+| Semana | Entregable |
+| --- | --- |
+| 1 | Perfil corregido y modelo en C++ independiente de SFML, con movimiento y límites comprobables. |
+| 2 | Combate, colisiones, invulnerabilidad y programación de oleadas con pruebas de lógica. |
+| 3 | Lógica completa, victoria y derrota, historial binario y las dos consultas disponibles desde el menú. |
+| 4 | Animaciones, música y efectos tras completar el entregable de la semana 3. Pruebas integradas y preparación de la defensa. Si falta tiempo, reducir la producción multimedia. |
+
+## 14. Decisiones pendientes
+
 Estas cuestiones deben concretarse antes de implementar o validar su comportamiento correspondiente:
 
 | Aspecto | Decisión necesaria |

@@ -37,7 +37,6 @@ void actualizarGeneracion(Partida& partida, float deltaTime, std::mt19937& gener
     if (partida.tiempoHastaGeneracion > 0.f)
         return;
 
-    // Cada turno abre una nueva espera, aunque el mapa esté lleno.
     partida.tiempoHastaGeneracion = Partida::intervaloGeneracion;
     if (partida.blancos.size() >= Partida::maxBlancos)
         return;

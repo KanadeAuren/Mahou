@@ -6,4 +6,4 @@ struct Partida;
 
 void crearProyectil(Partida& partida, sf::Vector2f direccionDisparo);
 void actualizarProyectiles(Partida& partida, float deltaTime);
-bool jugadorTocaBlanco(const Partida& partida);
+void actualizarDanioContacto(Partida& partida, float deltaTime);

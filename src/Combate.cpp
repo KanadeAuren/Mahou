@@ -38,14 +38,24 @@ void crearProyectil(Partida& partida, sf::Vector2f direccionDisparo)
                                    direccionDisparo * Proyectil::rapidezInicial});
 }
 
-bool jugadorTocaBlanco(const Partida& partida)
+void actualizarDanioContacto(Partida& partida, float deltaTime)
 {
-    const Jugador& jugador = partida.jugador;
-    return std::any_of(partida.blancos.begin(), partida.blancos.end(), [&jugador](const Blanco& blanco)
+    Jugador& jugador = partida.jugador;
+    jugador.tiempoInvulnerabilidad = std::max(0.f, jugador.tiempoInvulnerabilidad - deltaTime);
+    if (jugador.tiempoInvulnerabilidad > 0.f)
+        return;
+
+    for (const Blanco& blanco : partida.blancos)
     {
         const float sumaRadios = jugador.radio + blanco.radio;
-        return (jugador.posicion - blanco.posicion).lengthSquared() <= sumaRadios * sumaRadios;
-    });
+        if ((jugador.posicion - blanco.posicion).lengthSquared() <= sumaRadios * sumaRadios)
+        {
+            jugador.vidaActual = std::max(0, jugador.vidaActual - blanco.danoContacto);
+            if (jugador.vidaActual > 0)
+                jugador.tiempoInvulnerabilidad = Jugador::duracionInvulnerabilidad;
+            return;
+        }
+    }
 }
 
 void actualizarProyectiles(Partida& partida, float deltaTime)
