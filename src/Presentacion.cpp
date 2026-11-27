@@ -8,6 +8,49 @@
 
 namespace
 {
+struct OpcionMenu
+{
+    const char32_t* titulo;
+    Pantalla destino;
+};
+
+constexpr OpcionMenu opcionesMenu[]{
+    {U"Iniciar partida", Pantalla::Partida},
+    {U"Ajustes", Pantalla::Ajustes},
+    {U"Mejores partidas", Pantalla::MejoresPartidas},
+    {U"Estadísticas por jugador", Pantalla::EstadisticasPorJugador}
+};
+
+sf::FloatRect areaBoton(const sf::RenderWindow& ventana, float desplazamiento)
+{
+    const auto centro = ventana.getDefaultView().getCenter();
+    return {{centro.x - 270.f, centro.y + desplazamiento}, {540.f, 72.f}};
+}
+
+void dibujarTextoCentrado(sf::RenderWindow& ventana, const sf::Font& fuente,
+                         const sf::String& contenido, unsigned int tamano, sf::Vector2f centro)
+{
+    sf::Text texto(fuente, contenido, tamano);
+    const auto limites = texto.getLocalBounds();
+    texto.setOrigin(limites.position + limites.size / 2.f);
+    texto.setPosition(centro);
+    ventana.draw(texto);
+}
+
+void dibujarBoton(sf::RenderWindow& ventana, const sf::Font& fuente,
+                  const char32_t* titulo, const sf::FloatRect& area)
+{
+    sf::RectangleShape fondo(area.size);
+    fondo.setPosition(area.position);
+    fondo.setFillColor(sf::Color(64, 46, 84));
+    fondo.setOutlineColor(sf::Color(151, 116, 185));
+    fondo.setOutlineThickness(2.f);
+    ventana.draw(fondo);
+    dibujarTextoCentrado(ventana, fuente, titulo, 32, area.position + area.size / 2.f);
+}
+
+constexpr float alturaVolver = 230.f;
+
 sf::Vector2f aVectorSFML(Vector2 vector)
 {
     return {vector.x, vector.y};
@@ -73,7 +116,56 @@ void dibujarResultado(sf::RenderWindow& ventana, const sf::Font& fuente, Resulta
                         limitesRegistro.position.y});
     registro.setPosition(vista.getCenter() + sf::Vector2f{0.f, 65.f});
     ventana.draw(registro);
+    dibujarBoton(ventana, fuente, U"Volver al menú", areaBoton(ventana, alturaVolver));
 }
+}
+
+Pantalla seleccionarPantalla(const sf::RenderWindow& ventana, Pantalla pantalla, sf::Vector2i cursorPixel)
+{
+    const auto cursor = ventana.mapPixelToCoords(cursorPixel, ventana.getDefaultView());
+    if (pantalla == Pantalla::Menu)
+    {
+        float desplazamiento = -110.f;
+        for (const auto& opcion : opcionesMenu)
+        {
+            if (areaBoton(ventana, desplazamiento).contains(cursor))
+                return opcion.destino;
+            desplazamiento += 94.f;
+        }
+    }
+    else if (pantalla != Pantalla::Partida && areaBoton(ventana, alturaVolver).contains(cursor))
+    {
+        return Pantalla::Menu;
+    }
+    return pantalla;
+}
+
+void dibujarMenuOPanel(sf::RenderWindow& ventana, const Presentacion& presentacion, Pantalla pantalla)
+{
+    ventana.setView(ventana.getDefaultView());
+    ventana.clear(sf::Color(25, 20, 35));
+    const auto centro = ventana.getDefaultView().getCenter();
+    const char32_t* titulo = U"Mahou";
+    for (const auto& opcion : opcionesMenu)
+    {
+        if (pantalla == opcion.destino)
+            titulo = opcion.titulo;
+    }
+    dibujarTextoCentrado(ventana, presentacion.fuente, titulo, 72, centro + sf::Vector2f{0.f, -245.f});
+    if (pantalla == Pantalla::Menu)
+    {
+        float desplazamiento = -110.f;
+        for (const auto& opcion : opcionesMenu)
+        {
+            dibujarBoton(ventana, presentacion.fuente, opcion.titulo, areaBoton(ventana, desplazamiento));
+            desplazamiento += 94.f;
+        }
+    }
+    else
+    {
+        dibujarBoton(ventana, presentacion.fuente, U"Volver al menú", areaBoton(ventana, alturaVolver));
+    }
+    ventana.display();
 }
 
 void actualizarCamara(Presentacion& presentacion, const Partida& partida)

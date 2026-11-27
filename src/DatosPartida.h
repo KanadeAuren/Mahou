@@ -68,6 +68,16 @@ struct Enemigo
     float radio;
 };
 
+enum class Pantalla
+{
+    Menu,
+    Partida,
+    Resultados,
+    Ajustes,
+    MejoresPartidas,
+    EstadisticasPorJugador
+};
+
 enum class ResultadoPartida
 {
     EnCurso,

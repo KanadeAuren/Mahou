@@ -26,6 +26,7 @@ void ejecutarJuego()
     sf::Clock relojFotograma;
     std::string nombreJugador;
     std::string mensajeRegistro;
+    Pantalla pantalla = Pantalla::Menu;
 
     while (ventana.isOpen())
     {
@@ -37,7 +38,7 @@ void ejecutarJuego()
                 break;
             }
 
-            if (partida.resultado != ResultadoPartida::EnCurso && mensajeRegistro.empty())
+            if (pantalla == Pantalla::Resultados && mensajeRegistro.empty())
             {
                 if (const auto* texto = evento->getIf<sf::Event::TextEntered>())
                     actualizarNombreJugador(nombreJugador, texto->unicode);
@@ -54,12 +55,29 @@ void ejecutarJuego()
             }
 
             const auto* clic = evento->getIf<sf::Event::MouseButtonPressed>();
-            if (partida.resultado == ResultadoPartida::EnCurso &&
-                clic && clic->button == sf::Mouse::Button::Left && ventana.hasFocus())
+            if (!clic || clic->button != sf::Mouse::Button::Left || !ventana.hasFocus())
+                continue;
+
+            if (pantalla == Pantalla::Partida)
             {
                 const Vector2 cursor = convertirCursorAlMundo(ventana, presentacion, clic->position);
                 const Vector2 direccion = obtenerApuntado(jugador, cursor);
                 crearProyectil(partida, direccion);
+            }
+            else
+            {
+                pantalla = seleccionarPantalla(ventana, pantalla, clic->position);
+                if (pantalla == Pantalla::Partida)
+                {
+                    const Vector2 tamanoEscenario = partida.tamanoEscenario;
+                    partida = Partida{};
+                    partida.tamanoEscenario = tamanoEscenario;
+                    jugador.posicion = dividirVector(tamanoEscenario, 2.f);
+                    actualizarCamara(presentacion, partida);
+                    nombreJugador.clear();
+                    mensajeRegistro.clear();
+                    relojFotograma.restart();
+                }
             }
         }
 
@@ -67,7 +85,7 @@ void ejecutarJuego()
             break;
 
         const float deltaTime = relojFotograma.restart().asSeconds();
-        if (partida.resultado == ResultadoPartida::EnCurso && ventana.hasFocus())
+        if (pantalla == Pantalla::Partida && ventana.hasFocus())
         {
             actualizarOleadas(partida, deltaTime);
             actualizarJugador(partida, obtenerDireccionMovimiento(), deltaTime);
@@ -87,8 +105,13 @@ void ejecutarJuego()
                 else
                     actualizarGeneracion(partida, deltaTime, generador);
             }
+            if (partida.resultado != ResultadoPartida::EnCurso)
+                pantalla = Pantalla::Resultados;
         }
 
-        dibujarPartida(ventana, partida, presentacion, nombreJugador, mensajeRegistro);
+        if (pantalla == Pantalla::Partida || pantalla == Pantalla::Resultados)
+            dibujarPartida(ventana, partida, presentacion, nombreJugador, mensajeRegistro);
+        else
+            dibujarMenuOPanel(ventana, presentacion, pantalla);
     }
 }
