@@ -112,7 +112,7 @@ Un enemigo activo puede dañar a la hechicera por contacto cuando su temporizado
 
 El temporizador disminuye con `deltaTime` hasta cero. La invulnerabilidad dura 1 segundo y el cuerpo del jugador se dibuja en verde durante ese tiempo. La vida actual aparece en la esquina superior izquierda.
 
-En el prototipo, el jugador empieza con 100 puntos de vida y cada blanco inflige 20 por contacto. La vida se limita a un mínimo de cero.
+En el prototipo, el jugador empieza con 100 puntos de vida y cada enemigo básico inflige 20 por contacto. La vida se limita a un mínimo de cero.
 
 ## 5.5. Finalización
 
@@ -133,11 +133,19 @@ La prioridad cuando ambos hechos ocurran en una misma actualización está pendi
 
 El comportamiento base es la persecución hacia la posición del jugador. Se normaliza la dirección de persecución únicamente cuando la distancia es distinta de cero. Los atributos concretos se ajustarán mediante pruebas.
 
-Las oleadas dependen del tiempo de partida, de un temporizador para la siguiente aparición y de los controles de apariciones especiales. No deben generarse enemigos una vez por fotograma solo porque se haya superado un umbral temporal.
+El arreglo fijo `Partida::planOleadas` contiene la secuencia provisional. Cada fila indica un instante absoluto de simulación y cantidades en el orden de `TipoEnemigo`.
 
-La generación preliminar de enemigos comunes intenta colocar un enemigo cada 2 segundos de simulación. Cada turno acepta hasta 30 posiciones aleatorias. El enemigo debe quedar completamente dentro del mapa y fuera de un círculo centrado en el jugador, con radio provisional de 350 unidades. Si se agotan los intentos, se esperan otros 2 segundos antes de volver a intentar. Si ya hay 10 enemigos simultáneos, se omite el turno.
+El modelo declara el arreglo fijo `Enemigo::atributosPorTipo` con una fila de vida inicial, rapidez, daño de contacto y radio por cada `TipoEnemigo`. `crearEnemigo()` consulta esa fila al crear una instancia. Los valores se podrán ajustar durante el balance.
 
-`minijefesGenerados` y `jefeGenerado` permiten registrar las apariciones especiales realizadas. El número de minijefes, sus momentos de aparición, las cantidades por oleada y la ubicación de generación quedan pendientes.
+| Oleada | Inicio | Básicos | Rápidos | Tanques | Minijefes | Jefes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0 s | 5 | 0 | 0 | 0 | 0 |
+| 2 | 15 s | 4 | 3 | 0 | 0 | 0 |
+| 3 | 30 s | 2 | 2 | 2 | 0 | 0 |
+| 4 | 40 s | 0 | 0 | 0 | 1 | 0 |
+| 5 | 50 s | 0 | 0 | 0 | 0 | 1 |
+
+La generación intenta colocar un enemigo cada 0,5 segundos de simulación. Atiende primero las oleadas anteriores y recorre sus tipos en el orden de la tabla. Cada turno admite hasta 30 posiciones aleatorias. El enemigo debe quedar completamente dentro del mapa y fuera de la zona de 150 unidades alrededor del jugador. Si se llena el cupo actual de 2 enemigos simultáneos o se agotan los intentos, la aparición queda pendiente para el siguiente turno. El minijefe y el jefe se programan una sola vez mediante sus filas.
 
 Esta versión no compromete ataques a distancia enemigos, fases del jefe ni patrones especiales. Cualquier incorporación de ese tipo debe acordarse expresamente.
 
@@ -145,37 +153,39 @@ Esta versión no compromete ataques a distancia enemigos, fases del jefe ni patr
 
 | Pantalla o panel | Contenido y acciones |
 | --- | --- |
-| Menú principal | Iniciar partida, acceder a ajustes y salir. |
+| Menú principal | Iniciar partida, abrir mejores partidas o estadísticas por jugador, acceder a ajustes y salir. |
+| Mejores partidas | Mostrar las partidas registradas de mayor a menor tiempo de supervivencia. |
+| Estadísticas por jugador | Consultar por nombre las partidas jugadas, el porcentaje de victorias y el tiempo promedio. |
 | Ajustes | Modificar por separado el volumen de música y efectos y regresar. |
 | Partida | Escenario, hechicera, enemigos, proyectiles e indicadores. |
 | Pausa | Conservar la escena visible y permitir reanudar. |
 | Resultados | Mostrar victoria o derrota y permitir reiniciar o volver al menú. |
 
 
-Los indicadores deben mostrar al menos la vida del personaje y el tiempo transcurrido. No se mostrarán experiencia, nivel, dinero ni espacios de equipamiento en la primera version o hasta que se acuerde explicitamente.
+Los indicadores muestran la vida, el reloj de simulación en segundos enteros, la última oleada iniciada y la cantidad de enemigos derrotados. No se mostrarán experiencia, nivel, dinero ni espacios de equipamiento en la primera version o hasta que se acuerde explicitamente.
 
 Durante la pausa se siguen atendiendo eventos y dibujando la escena y la interfaz. Se detienen el tiempo de partida, el movimiento, las apariciones, los proyectiles y los temporizadores de combate. Al reanudar no se debe aplicar como deltaTime todo el tiempo pasado en pausa.
 
-`Pantalla` distingue menú, partida y resultados; `EstadoJuego::enPausa` representa la pausa de la sesión. La forma de representar la apertura de ajustes se definirá al implementar la navegación, sin reutilizar la pausa de partida para un significado distinto.
+`Pantalla` distingue menú, partida, resultados y las dos vistas de consulta del historial; `EstadoJuego::enPausa` representa la pausa de la sesión. La forma de representar la apertura de ajustes se definirá al implementar la navegación, sin reutilizar la pausa de partida para un significado distinto.
 
 ## 8. Organización modular y datos
 
 La lógica propia se organiza mediante funciones y estructuras de datos en C++17, distribuidas en archivos `.h` y `.cpp`. Se utiliza SFML para ventana, gráficos, entrada y audio. El uso de tipos de SFML no implica desarrollar una arquitectura propia basada en herencia.
 
-El modelo y la lógica se podrán compilar y probar sin SFML. Posición, dirección y velocidad se representarán con `struct Vector2 { float x; float y; };`. `Jugador`, `Enemigo`, `Proyectil` y `Partida` usarán ese tipo y tipos estándar de C++. Entrada entregará acciones y coordenadas propias al núcleo. Presentación realizará la conversión a tipos gráficos de SFML y la transformación entre pantalla y mundo. Las llamadas a SFML para ventana, eventos, gráficos y sonido quedarán en sus módulos de presentación, entrada y audio. `main()` contendrá únicamente declaraciones y llamadas.
+El modelo y la lógica se podrán compilar y probar sin SFML. Posición, dirección y velocidad se representarán con `struct Vector2 { float x; float y; };`. Las operaciones vectoriales se definen como funciones libres en `Vector2.h`. `Jugador`, `Enemigo`, `Proyectil` y `Partida` usarán ese tipo y tipos estándar de C++. Entrada entregará acciones y coordenadas propias al núcleo. Presentación realizará la conversión a tipos gráficos de SFML y la transformación entre pantalla y mundo. Las llamadas a SFML para ventana, eventos, gráficos y sonido quedarán en sus módulos de presentación, entrada y audio. `main()` contendrá únicamente declaraciones y llamadas.
 
 `main()` inicia la ejecución mediante `ejecutarJuego()`. El módulo de control coordina los demás módulos; las funciones reciben los datos que necesitan mediante parámetros y resultados, evitando variables globales de estado.
 
 | Módulo | Responsabilidad |
 | --- | --- |
-| Control del juego | Gestionar el ciclo principal, las pantallas, la pausa, el inicio, reinicio y finalización. |
+| Control del juego | Gestionar el ciclo principal, las pantallas, la pausa, el inicio y el reinicio. Solicitar el registro al terminar la partida y coordinar las consultas desde el menú. |
 | Entrada | Interpretar teclado y ratón y obtener movimiento, apuntado y solicitud de ataque. |
 | Entidades y mapa | Actualizar jugador y enemigos, respetar límites y gestionar apariciones. |
 | Combate | Gestionar disparos, proyectiles, impactos, daño y temporizadores de ataque e invulnerabilidad. |
-| Presentación | Actualizar cámara y animaciones y dibujar escenario, entidades e interfaz. |
+| Presentación | Actualizar cámara y animaciones y dibujar escenario, entidades, interfaz y resultados de las consultas del historial. |
 | Recursos y audio | Cargar y conservar recursos, reproducir música y efectos y aplicar los volúmenes. |
 | Configuración | Leer, validar y guardar las preferencias locales de audio. |
-| Historial | Registrar partidas terminadas y calcular mejores partidas y estadísticas. |
+| Historial (`Historial.h` y `Historial.cpp`, previstos) | Escribir y leer registros de partidas terminadas en `historial.bin`, ordenar las mejores partidas por tiempo y calcular estadísticas por jugador. Usa C++ estándar. |
 
 
 Cada dato tendrá un responsable de actualización: por ejemplo, los temporizadores de ataque e invulnerabilidad pertenecen a combate y no deben reducirse también en entidades. El dibujo no modifica la salud, las apariciones ni el resultado.
@@ -187,11 +197,13 @@ Cada dato tendrá un responsable de actualización: por ejemplo, los temporizado
 | `Jugador` | Posición, apuntado, vida, velocidad, defensa, daño, intervalo de ataque, temporizadores y hibtox. |
 | `Enemigo` | Tipo, posición, vida, velocidad, daño de contacto, hitbox y actividad. |
 | `Proyectil` | Posición, velocidad, daño, duración restante, hitbox y actividad. |
-| `Partida` | Jugador, enemigos, proyectiles, tiempo, control de apariciones y resultado. |
+| `Partida` | Nombre del jugador, jugador, enemigos, proyectiles, tiempo de supervivencia, oleada alcanzada, enemigos derrotados, control de apariciones y resultado. |
+| `RegistroPartida` | Nombre en un arreglo fijo de caracteres, resultado, tiempo de supervivencia, oleada alcanzada y enemigos derrotados. Se define en Historial. |
+| `EstadisticasJugador` | Cantidad de partidas, porcentaje de victorias y tiempo promedio para el nombre consultado. Se define en Historial. |
 | `EstadoJuego` | Pantalla actual y pausa. |
 | `Configuracion` | Volumen de música y efectos. |
 | `TipoEnemigo` | Básico, rápido, tanque, minijefe y jefe. |
-| `Pantalla` | Menú, partida y resultados. |
+| `Pantalla` | Menú, partida, resultados, mejores partidas y estadísticas por jugador. |
 | `ResultadoPartida` | En curso, victoria o derrota. |
 
 
@@ -200,10 +212,10 @@ Las entidades de cantidad variable se almacenan en `std::vector`. Reiniciar rest
 
 ### Ciclo de actualización previsto
 
-1. Leer eventos de ventana e interfaz y procesar las transiciones solicitadas.
+1. Leer eventos de ventana e interfaz y procesar las transiciones solicitadas. Si se abre una consulta desde el menú, Control solicita a Historial la lectura y el cálculo, y entrega los datos a Presentación.
 2. Si hay una partida en curso y sin pausa, obtener las acciones del jugador y avanzar su simulación usando `deltaTime`.
 3. Actualizar movimiento, apariciones, ataques y colisiones, respetando las dependencias entre operaciones y sin actualizar dos veces un mismo temporizador.
-4. Determinar el resultado y cambiar a resultados cuando corresponda.
+4. Determinar el resultado. Al pasar de `EnCurso` a `Victoria` o `Derrota`, Control entrega un `RegistroPartida` a Historial para intentar guardarlo una sola vez y cambia a la pantalla de resultados.
 5. Actualizar la presentación pertinente y dibujar la pantalla actual.
 
 El orden exacto dentro de la simulación se concretará al implementar el bucle. Debe ser consistente y permitir aplicar la regla que se acuerde para una victoria y derrota simultáneas.
@@ -220,11 +232,13 @@ Los recursos finales cargados por el juego corresponden a `assets/`; los origina
 
 La música y los efectos tienen controles de volumen independientes. Debe ser posible reproducir los efectos necesarios durante la música. Ante un recurso imprescindible ausente o inválido, el programa debe informar del problema y evitar continuar utilizando un recurso sin cargar; la política concreta de recuperación o cierre se definirá durante la implementación.
 
+Mientras se preparan los sprites, los enemigos se dibujan como círculos. Presentación asigna el color por tipo: cian al básico, naranja al rápido, azul al tanque, magenta al minijefe y rojo al jefe.
+
 ## 10. Preferencias y persistencia
 
 ### Historial binario
 
-Al pasar de `EnCurso` a `Victoria` o `Derrota`, el programa añade un único registro a `historial.bin`. El guardado se intenta en la transición de resultado. El archivo se consulta al abrir las opciones de historial del menú. Si falta, se presenta un historial vacío. Los errores de lectura o escritura se comunican y los registros truncados se rechazan.
+El módulo Historial guarda las partidas terminadas en `historial.bin` y procesa sus consultas. Control le entrega un único registro al pasar de `EnCurso` a `Victoria` o `Derrota`. El guardado se intenta en la transición de resultado. El archivo se consulta al abrir las opciones de historial del menú. Si falta, se presenta un historial vacío. Los errores de lectura o escritura se comunican y los registros truncados se rechazan.
 
 ```cpp
 struct RegistroPartida
@@ -264,7 +278,39 @@ Los números de estos ejemplos son datos de prueba, no estadísticas definitivas
 
 ## 12. Prototipos de la lógica y procesos
 
-Los siguientes contratos se proponen para la revisión del perfil. Los parámetros sin `&` se pasan por valor, `&` permite modificar el dato y `const &` presta acceso de lectura. Los tipos de la tabla son propios del programa o de la biblioteca estándar.
+Los parámetros sin `&` se pasan por valor. Una referencia mutable (`&`) permite modificar el dato y una referencia constante (`const T&`) permite consultarlo. El retorno `void` indica que la función no devuelve un valor.
+
+### Prototipos del Avance 1
+
+| Clasificación | Prototipo completo | Paso de parámetros y resultado |
+| --- | --- | --- |
+| Ingresar | `Vector2 obtenerDireccionMovimiento();` | Sin parámetros. Devuelve la dirección normalizada obtenida de WASD. |
+| Ingresar | `Vector2 convertirCursorAlMundo(const sf::RenderWindow& ventana, sf::Vector2i cursorPixel);` | Ventana por referencia constante y píxel por valor. Devuelve las coordenadas del cursor en el mundo. |
+| Ingresar | `Vector2 obtenerTamanoEscena(const sf::RenderWindow& ventana);` | Ventana por referencia constante. Devuelve el tamaño de la vista inicial. |
+| Calcular | `Vector2 obtenerApuntado(const Jugador& jugador, Vector2 cursor);` | Jugador por referencia constante y cursor por valor. Devuelve la dirección hacia el cursor o conserva la anterior si coincide con el jugador. |
+| Calcular | `constexpr float productoEscalar(Vector2 a, Vector2 b);` | Vectores por valor. Devuelve su producto escalar. |
+| Calcular | `constexpr float longitudCuadrada(Vector2 vector);` | Vector por valor. Devuelve el cuadrado de su longitud. |
+| Calcular | `inline float longitud(Vector2 vector);` | Vector por valor. Devuelve su longitud. |
+| Calcular | `constexpr Vector2 sumarVectores(Vector2 a, Vector2 b);` | Vectores por valor. Devuelve su suma. |
+| Calcular | `constexpr Vector2 restarVectores(Vector2 a, Vector2 b);` | Vectores por valor. Devuelve el resultado de restar el segundo al primero. |
+| Calcular | `constexpr Vector2 escalarVector(Vector2 vector, float factor);` | Vector y factor por valor. Devuelve el vector multiplicado por el factor. |
+| Calcular | `constexpr Vector2 dividirVector(Vector2 vector, float divisor);` | Vector y divisor por valor. Devuelve el vector dividido por un escalar distinto de cero. |
+| Calcular | `Enemigo crearEnemigo(TipoEnemigo tipo, Vector2 posicion);` | Tipo y posición por valor. Devuelve un enemigo inicializado con los atributos de su tipo. |
+| Calcular | `void actualizarJugador(Partida& partida, Vector2 direccion, float deltaTime);` | Partida por referencia mutable, dirección y tiempo por valor. Actualiza y limita la posición del jugador. |
+| Calcular | `void actualizarEnemigos(Partida& partida, float deltaTime);` | Partida por referencia mutable y tiempo por valor. Actualiza la persecución. |
+| Actualizar | `void actualizarOleadas(Partida& partida, float deltaTime);` | Avanza el reloj y activa las filas alcanzadas del arreglo fijo. |
+| Actualizar | `void actualizarGeneracion(Partida& partida, float deltaTime, std::mt19937& generador);` | Partida y generador por referencia mutable, tiempo por valor. Comprueba el intervalo, el cupo y la posición, y agrega un enemigo con `push_back` si encuentra un lugar válido. |
+| Calcular | `void crearProyectil(Partida& partida, Vector2 direccionDisparo);` | Partida por referencia mutable y dirección por valor. Agrega un proyectil con `push_back`. |
+| Decidir | `bool tocaPared(Vector2 posicion, Vector2 tamanoEscena);` | Ambos parámetros por valor. Devuelve si el proyectil toca un borde. Es auxiliar interna de Combate. |
+| Calcular | `float avanceHastaImpacto(Vector2 inicio, Vector2 tramo, const Enemigo& enemigo);` | Inicio y tramo por valor, enemigo por referencia constante. Devuelve dónde ocurre el impacto dentro del tramo. Un valor mayor que 1 queda fuera del recorrido. Es auxiliar interna de Combate. |
+| Calcular | `void actualizarProyectiles(Partida& partida, float deltaTime);` | Partida por referencia mutable y tiempo por valor. Actualiza los proyectiles, aplica impactos y retira con `erase` los proyectiles inactivos y los enemigos derrotados. Suma una baja al retirar cada enemigo derrotado. |
+| Calcular | `void actualizarDanioContacto(Partida& partida, float deltaTime);` | Partida por referencia mutable y tiempo por valor. Actualiza la invulnerabilidad y aplica como máximo un golpe por actualización. |
+| Mostrar | `void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion);` | Ventana y presentación por referencia mutable. Partida por referencia constante. Dibuja la escena y el resultado. |
+| Mostrar | `Presentacion prepararPresentacion(const Jugador& jugador);` | Jugador por referencia constante. Devuelve las figuras y la fuente preparadas para dibujar. |
+
+### Prototipos previstos en el perfil
+
+Estos contratos describen las interfaces previstas para las siguientes etapas.
 
 `EntradaPartida` contiene la dirección de movimiento, las coordenadas de apuntado y la solicitud de ataque. `PlanOleada` contiene el instante de inicio y las cantidades por tipo de enemigo. `EstadisticasJugador` contiene un entero para la cantidad de partidas y dos valores decimales para el porcentaje de victorias y el tiempo promedio.
 
@@ -279,44 +325,77 @@ Los siguientes contratos se proponen para la revisión del perfil. Los parámetr
 | Calcular | `void agregarProyectil(Partida& partida, const Proyectil& proyectil);` | Inserta un proyectil en el vector con `push_back`. |
 | Calcular | `void actualizarProyectiles(Partida& partida, float deltaTime);` | Desplaza proyectiles, resuelve impactos y marca entidades inactivas. |
 | Calcular | `void retirarInactivos(Partida& partida);` | Elimina de los vectores enemigos y proyectiles inactivos con `erase`. |
-| Decidir | `void actualizarOleadas(Partida& partida, const std::vector<PlanOleada>& plan, float deltaTime, std::mt19937& generador);` | Consulta el plan, actualiza el reloj y genera enemigos cuando corresponde. |
 | Decidir | `ResultadoPartida determinarResultado(const Partida& partida);` | Devuelve el resultado a partir de la vida del jugador y el estado del jefe. |
-| Archivo | `bool registrarPartida(const std::string& ruta, const RegistroPartida& registro);` | Añade un registro binario y devuelve si se escribió correctamente. |
-| Archivo | `bool leerHistorial(const std::string& ruta, std::vector<RegistroPartida>& registros);` | Carga los registros por referencia y devuelve si la lectura fue válida. |
-| Calcular | `std::vector<RegistroPartida> ordenarMejoresPartidas(std::vector<RegistroPartida> registros);` | Ordena la copia por tiempo descendente y devuelve la tabla. |
-| Calcular | `EstadisticasJugador calcularEstadisticas(const std::vector<RegistroPartida>& registros, const std::string& nombre);` | Devuelve partidas jugadas, porcentaje de victorias y tiempo promedio del nombre consultado. |
 | Mostrar | `void mostrarPartida(const Partida& partida);` | Dibuja el estado recibido. |
-| Mostrar | `void mostrarMejoresPartidas(const std::vector<RegistroPartida>& registros);` | Presenta la tabla ordenada desde el menú. |
-| Mostrar | `void mostrarEstadisticas(const EstadisticasJugador& estadisticas);` | Presenta los resultados del cálculo desde el menú. |
+
+### Prototipos previstos para el historial
+
+| Módulo | Clasificación | Prototipo | Paso de parámetros y resultado |
+| --- | --- | --- | --- |
+| Historial | Archivo | `bool registrarPartida(const std::string& ruta, const RegistroPartida& registro);` | Ruta y registro por referencia constante. Devuelve si la escritura fue correcta. |
+| Historial | Archivo | `bool leerHistorial(const std::string& ruta, std::vector<RegistroPartida>& registros);` | Ruta por referencia constante y vector por referencia mutable. Devuelve si la lectura fue válida. |
+| Historial | Calcular | `std::vector<RegistroPartida> ordenarMejoresPartidas(std::vector<RegistroPartida> registros);` | Recibe el vector por valor y devuelve la tabla ordenada por tiempo descendente. |
+| Historial | Calcular | `EstadisticasJugador calcularEstadisticas(const std::vector<RegistroPartida>& registros, const std::string& nombre);` | Registros y nombre por referencia constante. Devuelve la cantidad de partidas, el porcentaje de victorias y el tiempo promedio. |
+| Presentación | Mostrar | `void mostrarMejoresPartidas(const std::vector<RegistroPartida>& registros);` | Recibe los registros ordenados por referencia constante y dibuja la tabla. |
+| Presentación | Mostrar | `void mostrarEstadisticas(const EstadisticasJugador& estadisticas);` | Recibe las estadísticas por referencia constante y dibuja el resultado. |
+
+### Pseudocódigo de la colisión circular
+
+Esta comprobación se usa para el contacto entre el jugador y un enemigo.
 
 ```text
-Colisión circular
+Recibir centroA, radioA, centroB y radioB
   dx = centroA.x - centroB.x
   dy = centroA.y - centroB.y
   devolver dx² + dy² <= (radioA + radioB)²
+```
 
-Daño de contacto e invulnerabilidad
-  reducir el tiempo de invulnerabilidad hasta un mínimo de 0
-  si el tiempo sigue siendo mayor que 0, terminar
-  recorrer los enemigos activos
-    si su círculo toca al jugador
-      daño = máximo(0, daño de contacto - defensa del jugador)
-      si daño es mayor que 0
-        vida = máximo(0, vida - daño)
-        si vida es mayor que 0, iniciar 1 segundo de invulnerabilidad
-        terminar el recorrido
+### Pseudocódigo del daño con invulnerabilidad
 
-Programación de oleadas
-  si la partida está pausada o terminada, terminar
-  acumular deltaTime en el reloj de partida
-  para cada oleada pendiente cuyo instante programado ya se alcanzó
-    actualizar la oleada alcanzada y registrar sus enemigos pendientes
-    marcar la oleada como iniciada una sola vez
-  al vencer el temporizador de generación
-    si hay cupo, intentar hasta 30 posiciones para el siguiente enemigo pendiente
-    si hay posición válida, agregar el enemigo y descontarlo de los pendientes
-    reiniciar la espera de 2 segundos
-  registrar las apariciones especiales para impedir duplicados
+```text
+Recibir partida y deltaTime
+  tiempoInvulnerabilidad = máximo(0, tiempoInvulnerabilidad - deltaTime)
+  si tiempoInvulnerabilidad es mayor que 0, terminar
+  recorrer los enemigos de la partida
+    si el círculo del enemigo toca el círculo del jugador
+      vidaActual = máximo(0, vidaActual - enemigo.danoContacto)
+      si vidaActual es mayor que 0, iniciar 1 segundo de invulnerabilidad
+      terminar la función
+
+En el controlador, si vidaActual llega a 0
+  fijar resultado en Derrota
+  congelar la simulación y seguir dibujando la escena
+```
+
+### Pseudocódigo de las oleadas
+
+Control llama a estas funciones mientras avanza la simulación de la partida.
+
+```text
+actualizarOleadas(partida, deltaTime)
+  sumar deltaTime al reloj de partida
+  mientras oleadaActual sea menor que el tamaño de planOleadas
+    consultar planOleadas[oleadaActual]
+    si todavía no llegó su instante de inicio, terminar
+    copiar sus cantidades a aparicionesPendientes[oleadaActual]
+    aumentar oleadaActual
+
+actualizarGeneracion(partida, deltaTime, generador)
+  descontar deltaTime al temporizador de generación
+  si aún queda tiempo, terminar
+  reiniciar el temporizador a 0,5 segundos
+  si se alcanzó el cupo de enemigos, terminar
+  recorrer las filas activadas de aparicionesPendientes en orden
+    recorrer los tipos de la fila en orden
+      si la cantidad del tipo es mayor que cero
+        intentar generarEnemigo con ese tipo
+        si se agregó, descontar uno de la cantidad pendiente
+        terminar el turno
+```
+
+### Pseudocódigo de las consultas del historial
+
+```text
 
 Mejores partidas
   copiar los registros leídos
@@ -364,4 +443,4 @@ Estas cuestiones deben concretarse antes de implementar o validar su comportamie
 | Configuración | Ruta, formato de archivo y volúmenes predeterminados. |
 | Recursos | Dimensiones gráficas, animaciones, recursos imprescindibles y manejo de fallos de carga. |
 
-Resolver una cuestión de esta tabla concreta la versión académica; no autoriza incorporar sistemas del diseño ampliado. Las modificaciones importantes se registrarán también en `Decisiones.md` cuando exista.
+Resolver una cuestión de esta tabla concreta la versión académica; no autoriza incorporar sistemas del diseño ampliado. Las modificaciones importantes se registrarán también en `Decisiones.md`

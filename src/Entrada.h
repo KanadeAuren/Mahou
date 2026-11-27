@@ -1,10 +1,8 @@
 #pragma once
 
-#include <SFML/System/Vector2.hpp>
+#include "Vector2.h"
 
-namespace sf { class RenderWindow; }
 struct Jugador;
 
-sf::Vector2f obtenerDireccionMovimiento();
-sf::Vector2f obtenerApuntado(const sf::RenderWindow& ventana, const Jugador& jugador,
-                            sf::Vector2i cursorPixel);
+Vector2 obtenerDireccionMovimiento();
+Vector2 obtenerApuntado(const Jugador& jugador, Vector2 cursor);

@@ -45,3 +45,5 @@ Desde la raíz del proyecto:
     .\build\bin\Mahou.exe
 
 El ejecutable está en `X:\Proyectos\Mahou\build\bin\Mahou.exe`. El estudiante confirmó que abre correctamente.
+
+El juego carga `assets/fonts/Roboto.ttf` desde el directorio de trabajo. Al ejecutar desde el editor, configura la raíz del proyecto como directorio de trabajo.

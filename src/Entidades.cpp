@@ -2,33 +2,86 @@
 #include "DatosPartida.h"
 #include <algorithm>
 
-void actualizarJugador(Partida& partida, sf::Vector2f direccion, float deltaTime)
+Enemigo crearEnemigo(TipoEnemigo tipo, Vector2 posicion)
+{
+    const auto& atributos = Enemigo::atributosPorTipo[static_cast<std::size_t>(tipo)];
+    return {tipo, posicion, {}, atributos.vidaInicial, atributos.rapidez,
+            atributos.danoContacto, atributos.radio};
+}
+
+void actualizarJugador(Partida& partida, Vector2 direccion, float deltaTime)
 {
     Jugador& jugador = partida.jugador;
-    jugador.posicion += direccion * jugador.velocidad * deltaTime;
+    const Vector2 velocidad = escalarVector(direccion, jugador.velocidad);
+    const Vector2 desplazamiento = escalarVector(velocidad, deltaTime);
+    jugador.posicion = sumarVectores(jugador.posicion, desplazamiento);
     jugador.posicion.x = std::clamp(jugador.posicion.x, jugador.radio,
                                    partida.tamanoEscena.x - jugador.radio);
     jugador.posicion.y = std::clamp(jugador.posicion.y, jugador.radio,
                                    partida.tamanoEscena.y - jugador.radio);
 }
 
-void actualizarBlancos(Partida& partida, float deltaTime)
+void actualizarEnemigos(Partida& partida, float deltaTime)
 {
-    for (Blanco& blanco : partida.blancos)
+    for (Enemigo& enemigo : partida.enemigos)
     {
-        const sf::Vector2f haciaJugador = partida.jugador.posicion - blanco.posicion;
-        const float distancia = haciaJugador.length();
+        const Vector2 haciaJugador = restarVectores(partida.jugador.posicion, enemigo.posicion);
+        const float distancia = longitud(haciaJugador);
 
-        if (distancia <= Blanco::rapidez * deltaTime)
+        if (distancia <= enemigo.rapidez * deltaTime)
         {
-            blanco.posicion = partida.jugador.posicion;
-            blanco.velocidad = {};
+            enemigo.posicion = partida.jugador.posicion;
+            enemigo.velocidad = {};
             continue;
         }
 
-        blanco.velocidad = haciaJugador * (Blanco::rapidez / distancia);
-        blanco.posicion += blanco.velocidad * deltaTime;
+        enemigo.velocidad = escalarVector(haciaJugador, enemigo.rapidez / distancia);
+        const Vector2 desplazamiento = escalarVector(enemigo.velocidad, deltaTime);
+        enemigo.posicion = sumarVectores(enemigo.posicion, desplazamiento);
     }
+}
+
+void actualizarOleadas(Partida& partida, float deltaTime)
+{
+    partida.tiempoTranscurrido += deltaTime;
+    while (partida.oleadaActual < Partida::planOleadas.size())
+    {
+        const PlanificarOleada& siguiente = Partida::planOleadas[partida.oleadaActual];
+        if (partida.tiempoTranscurrido < siguiente.instanteInicio)
+            break;
+
+        partida.aparicionesPendientes[partida.oleadaActual] = siguiente.cantidadesPorTipo;
+        ++partida.oleadaActual;
+    }
+}
+
+namespace
+{
+bool generarEnemigo(Partida& partida, TipoEnemigo tipo, std::mt19937& generador)
+{
+    Enemigo enemigo = crearEnemigo(tipo, {});
+    const float radio = enemigo.radio;
+    if (partida.tamanoEscena.x < 2.f * radio ||
+        partida.tamanoEscena.y < 2.f * radio)
+        return false;
+
+    std::uniform_real_distribution<float> elegirX(radio, partida.tamanoEscena.x - radio);
+    std::uniform_real_distribution<float> elegirY(radio, partida.tamanoEscena.y - radio);
+    const float distanciaMinima = Partida::distanciaMinimaGeneracion + radio;
+
+    for (int intento = 0; intento < Partida::maxIntentosGeneracion; ++intento)
+    {
+        const Vector2 posicion{elegirX(generador), elegirY(generador)};
+        if (longitudCuadrada(restarVectores(posicion, partida.jugador.posicion)) > distanciaMinima * distanciaMinima)
+        {
+            enemigo.posicion = posicion;
+            partida.enemigos.push_back(enemigo);
+            return true;
+        }
+    }
+
+    return false;
+}
 }
 
 void actualizarGeneracion(Partida& partida, float deltaTime, std::mt19937& generador)
@@ -38,23 +91,19 @@ void actualizarGeneracion(Partida& partida, float deltaTime, std::mt19937& gener
         return;
 
     partida.tiempoHastaGeneracion = Partida::intervaloGeneracion;
-    if (partida.blancos.size() >= Partida::maxBlancos)
+    if (partida.enemigos.size() >= Partida::maxEnemigos)
         return;
 
-    if (partida.tamanoEscena.x < 2.f * Blanco::radio ||
-        partida.tamanoEscena.y < 2.f * Blanco::radio)
-        return;
-
-    std::uniform_real_distribution<float> elegirX(Blanco::radio, partida.tamanoEscena.x - Blanco::radio);
-    std::uniform_real_distribution<float> elegirY(Blanco::radio, partida.tamanoEscena.y - Blanco::radio);
-    const float distanciaMinima = Partida::distanciaMinimaGeneracion + Blanco::radio;
-
-    for (int intento = 0; intento < Partida::maxIntentosGeneracion; ++intento)
+    for (std::size_t oleada = 0; oleada < partida.oleadaActual; ++oleada)
     {
-        const sf::Vector2f posicion{elegirX(generador), elegirY(generador)};
-        if ((posicion - partida.jugador.posicion).lengthSquared() > distanciaMinima * distanciaMinima)
+        auto& cantidades = partida.aparicionesPendientes[oleada];
+        for (std::size_t tipo = 0; tipo < cantidades.size(); ++tipo)
         {
-            partida.blancos.push_back({posicion});
+            if (cantidades[tipo] == 0)
+                continue;
+
+            if (generarEnemigo(partida, static_cast<TipoEnemigo>(tipo), generador))
+                --cantidades[tipo];
             return;
         }
     }

@@ -1,9 +1,9 @@
 #pragma once
 
-#include <SFML/System/Vector2.hpp>
+#include "Vector2.h"
 
 struct Partida;
 
-void crearProyectil(Partida& partida, sf::Vector2f direccionDisparo);
+void crearProyectil(Partida& partida, Vector2 direccionDisparo);
 void actualizarProyectiles(Partida& partida, float deltaTime);
 void actualizarDanioContacto(Partida& partida, float deltaTime);

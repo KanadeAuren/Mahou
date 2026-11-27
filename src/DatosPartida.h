@@ -1,6 +1,7 @@
 #pragma once
 
-#include <SFML/System/Vector2.hpp>
+#include "Vector2.h"
+#include <array>
 #include <cstddef>
 #include <vector>
 
@@ -8,8 +9,8 @@ struct Jugador
 {
     static constexpr float duracionInvulnerabilidad = 1.f;
 
-    sf::Vector2f posicion;
-    sf::Vector2f direccionApuntado{1.f, 0.f};
+    Vector2 posicion;
+    Vector2 direccionApuntado{1.f, 0.f};
     float radio = 25.f;
     float velocidad = 1000.f;
     int vidaMaxima = 100;
@@ -19,26 +20,52 @@ struct Jugador
 
 struct Proyectil
 {
-    static constexpr float rapidezInicial = 1800.f;
+    static constexpr float rapidezInicial = 1800;
     static constexpr float duracionInicial = 1.5f;
     static constexpr float radioVisual = 8.f;
     static constexpr float radioColision = 8.f;
     static constexpr int danio = 20;
 
-    sf::Vector2f posicion;
-    sf::Vector2f velocidad;
+    Vector2 posicion;
+    Vector2 velocidad;
     float tiempoRestante = duracionInicial;
     bool activo = true;
 };
 
-struct Blanco
+enum class TipoEnemigo
 {
-    static constexpr float radio = 35.f;
-    static constexpr float rapidez = 300.f;
-    sf::Vector2f posicion;
-    sf::Vector2f velocidad{};
-    int vidaActual = 90;
-    int danoContacto = 20;
+    Basico,
+    Rapido,
+    Tanque,
+    Minijefe,
+    Jefe
+};
+
+struct AtributosEnemigo
+{
+    int vidaInicial;
+    float rapidez;
+    int danoContacto;
+    float radio;
+};
+
+struct Enemigo
+{
+    static constexpr std::array<AtributosEnemigo, 5> atributosPorTipo{{
+        { 90, 300.f, 20, 35.f}, // Basico
+        { 60, 450.f, 15, 25.f}, // Rapido
+        {180, 180.f, 25, 45.f}, // Tanque
+        {40, 220.f, 30, 55.f}, // Minijefe
+        {600, 200.f, 40, 70.f}  // Jefe
+    }};
+
+    TipoEnemigo tipo;
+    Vector2 posicion;
+    Vector2 velocidad;
+    int vidaActual;
+    float rapidez;
+    int danoContacto;
+    float radio;
 };
 
 enum class ResultadoPartida
@@ -48,17 +75,36 @@ enum class ResultadoPartida
     Derrota
 };
 
+struct PlanificarOleada
+{
+    float instanteInicio;
+    std::array<int, Enemigo::atributosPorTipo.size()> cantidadesPorTipo;
+};
+
 struct Partida
 {
-    static constexpr float intervaloGeneracion = 2.f;
-    static constexpr float distanciaMinimaGeneracion = 350.f;
+    static constexpr float intervaloGeneracion = 0.5;
+    static constexpr float distanciaMinimaGeneracion = 150.f;
     static constexpr int maxIntentosGeneracion = 30;
-    static constexpr std::size_t maxBlancos = 10;
+    static constexpr std::size_t maxEnemigos = 10;
 
-    sf::Vector2f tamanoEscena;
+    // Cantidades en el orden de TipoEnemigo.
+    static constexpr std::array<PlanificarOleada, 5> planOleadas{{
+        { 0.f, {10, 0, 3, 0, 0}},
+        {10.f, {4, 3, 0, 0, 0}},
+        {30.f, {2, 2, 2, 0, 0}},
+        {40.f, {0, 0, 0, 1, 0}},
+        {50.f, {0, 0, 0, 0, 1}}
+    }};
+
+    Vector2 tamanoEscena;
     Jugador jugador;
-    std::vector<Blanco> blancos;
+    std::vector<Enemigo> enemigos;
     std::vector<Proyectil> proyectiles;
+    float tiempoTranscurrido = 0.f;
+    std::size_t oleadaActual = 0;
+    int enemigosDerrotados = 0;
+    std::array<decltype(PlanificarOleada::cantidadesPorTipo), planOleadas.size()> aparicionesPendientes{};
     float tiempoHastaGeneracion = intervaloGeneracion;
     ResultadoPartida resultado = ResultadoPartida::EnCurso;
 };

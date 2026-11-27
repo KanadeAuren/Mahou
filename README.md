@@ -11,7 +11,7 @@ El diseño académico propone controlar a una hechicera con vista superior, desp
 
 El proyecto se encuentra en desarrollo. La descripción de este README corresponde al objetivo académico y no implica que todas las funciones estén implementadas.
 
-El funcionamiento comprobado, los problemas conocidos y la próxima tarea se documentarán en `docs/Estado.md`. Hasta que ese archivo exista y se revise el código actual, no se declara aquí un listado de funcionalidades disponibles.
+El funcionamiento comprobado, los problemas conocidos y la próxima tarea se documentarán en `docs/Estado.md`.
 
 ## Alcance académico
 
@@ -22,7 +22,7 @@ El funcionamiento comprobado, los problemas conocidos y la próxima tarea se doc
 - Menú, ajustes de audio, pausa y resultados.
 - Animaciones, música y efectos de sonido.
 - Persistencia local de las preferencias de volumen.
-- Historial binario de partidas terminadas, mejores partidas por tiempo y estadísticas por jugador.
+- Módulo Historial previsto para guardar y leer partidas terminadas en binario y calcular las mejores partidas por tiempo y las estadísticas por jugador.
 
 Las clases adicionales, ataques cargados, habilidades, experiencia, niveles, economía y equipamiento pertenecen al diseño ampliado. No forman parte del compromiso académico vigente.
 
@@ -84,5 +84,7 @@ La tabla representa la organización acordada; debe contrastarse con la carpeta 
 Documentos previstos: `docs/Referencias/Diseno_Ampliado.md`. Se añadirán enlaces cuando existan. El perfil ampliado debe identificarse como borrador de referencia futura y mantenerse separado del perfil académico.
 
 ## Recursos y créditos
+
+- Roboto, © 2011 The Roboto Project Authors. Licencia SIL Open Font License 1.1. [Fuente incluida](assets/fonts/Roboto.ttf) · [Licencia](assets/fonts/OFL.txt)
 
 Los recursos gráficos, fuentes, música y sonidos externos deberán registrar su autor, procedencia, licencia y atribución cuando se incorporen. Todavía no se declara una licencia general del proyecto ni un inventario de recursos externos verificado.

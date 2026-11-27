@@ -89,7 +89,7 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 
 **Estado:** vigente.
 
-**Decisión:** guardar un registro por partida terminada y ofrecer dos cálculos en el menú principal. Las mejores partidas se ordenan por tiempo de supervivencia. Las estadísticas muestran partidas jugadas, porcentaje de victorias y tiempo promedio por jugador.
+**Decisión:** guardar un registro por partida terminada y ofrecer dos cálculos en el menú principal. El módulo Historial concentra la lectura, la escritura y los cálculos. Control coordina el registro al finalizar y las consultas del menú. Presentación dibuja sus resultados. Las mejores partidas se ordenan por tiempo de supervivencia. Las estadísticas muestran partidas jugadas, porcentaje de victorias y tiempo promedio por jugador.
 
 **Motivo:** atender las observaciones de la revisión 1 del perfil SIS-112. [Observaciones del perfil](OBSERVACIONES_Perfil_Ruiz.docx)
 

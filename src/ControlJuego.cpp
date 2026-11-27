@@ -16,9 +16,9 @@ void ejecutarJuego()
     ventana.setVerticalSyncEnabled(true);
 
     Partida partida{};
-    partida.tamanoEscena = ventana.getDefaultView().getSize();
+    partida.tamanoEscena = obtenerTamanoEscena(ventana);
     Jugador& jugador = partida.jugador;
-    jugador.posicion = partida.tamanoEscena / 2.f;
+    jugador.posicion = dividirVector(partida.tamanoEscena, 2.f);
     std::mt19937 generador(std::random_device{}());
     Presentacion presentacion = prepararPresentacion(jugador);
     sf::Clock relojFotograma;
@@ -37,7 +37,8 @@ void ejecutarJuego()
             if (partida.resultado == ResultadoPartida::EnCurso &&
                 clic && clic->button == sf::Mouse::Button::Left && ventana.hasFocus())
             {
-                const sf::Vector2f direccion = obtenerApuntado(ventana, jugador, clic->position);
+                const Vector2 cursor = convertirCursorAlMundo(ventana, clic->position);
+                const Vector2 direccion = obtenerApuntado(jugador, cursor);
                 crearProyectil(partida, direccion);
             }
         }
@@ -48,9 +49,11 @@ void ejecutarJuego()
         const float deltaTime = relojFotograma.restart().asSeconds();
         if (partida.resultado == ResultadoPartida::EnCurso && ventana.hasFocus())
         {
+            actualizarOleadas(partida, deltaTime);
             actualizarJugador(partida, obtenerDireccionMovimiento(), deltaTime);
-            jugador.direccionApuntado = obtenerApuntado(ventana, jugador, sf::Mouse::getPosition(ventana));
-            actualizarBlancos(partida, deltaTime);
+            const Vector2 cursor = convertirCursorAlMundo(ventana, sf::Mouse::getPosition(ventana));
+            jugador.direccionApuntado = obtenerApuntado(jugador, cursor);
+            actualizarEnemigos(partida, deltaTime);
             actualizarProyectiles(partida, deltaTime);
             actualizarDanioContacto(partida, deltaTime);
             if (jugador.vidaActual == 0)

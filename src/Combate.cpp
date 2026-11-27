@@ -5,37 +5,39 @@
 
 namespace
 {
-bool tocaPared(sf::Vector2f posicion, sf::Vector2f tamanoEscena)
+bool tocaPared(Vector2 posicion, Vector2 tamanoEscena)
 {
     const float radio = Proyectil::radioColision;
     return posicion.x <= radio || posicion.x >= tamanoEscena.x - radio ||
            posicion.y <= radio || posicion.y >= tamanoEscena.y - radio;
 }
 
-float avanceHastaImpacto(sf::Vector2f inicio, sf::Vector2f tramo, const Blanco& blanco)
+float avanceHastaImpacto(Vector2 inicio, Vector2 tramo, const Enemigo& enemigo)
 {
-    const sf::Vector2f distancia = inicio - blanco.posicion;
-    const float sumaRadios = Proyectil::radioColision + blanco.radio;
-    const float separacion = distancia.lengthSquared() - sumaRadios * sumaRadios;
+    const Vector2 distancia = restarVectores(inicio, enemigo.posicion);
+    const float sumaRadios = Proyectil::radioColision + enemigo.radio;
+    const float separacion = longitudCuadrada(distancia) - sumaRadios * sumaRadios;
     if (separacion <= 0.f)
         return 0.f;
 
-    const float longitudCuadrada = tramo.lengthSquared();
-    const float proyeccion = distancia.dot(tramo);
-    const float discriminante = proyeccion * proyeccion - longitudCuadrada * separacion;
+    const float longitudTramoCuadrada = longitudCuadrada(tramo);
+    const float proyeccion = productoEscalar(distancia, tramo);
+    const float discriminante = proyeccion * proyeccion - longitudTramoCuadrada * separacion;
     // Un avance mayor que 1 queda fuera del tramo de este fotograma.
-    if (longitudCuadrada == 0.f || proyeccion >= 0.f || discriminante < 0.f)
+    if (longitudTramoCuadrada == 0.f || proyeccion >= 0.f || discriminante < 0.f)
         return 2.f;
 
-    return (-proyeccion - std::sqrt(discriminante)) / longitudCuadrada;
+    return (-proyeccion - std::sqrt(discriminante)) / longitudTramoCuadrada;
 }
 }
 
-void crearProyectil(Partida& partida, sf::Vector2f direccionDisparo)
+void crearProyectil(Partida& partida, Vector2 direccionDisparo)
 {
     const Jugador& jugador = partida.jugador;
-    partida.proyectiles.push_back({jugador.posicion + direccionDisparo * jugador.radio,
-                                   direccionDisparo * Proyectil::rapidezInicial});
+    const Vector2 separacion = escalarVector(direccionDisparo, jugador.radio);
+    const Vector2 posicion = sumarVectores(jugador.posicion, separacion);
+    const Vector2 velocidad = escalarVector(direccionDisparo, Proyectil::rapidezInicial);
+    partida.proyectiles.push_back({posicion, velocidad});
 }
 
 void actualizarDanioContacto(Partida& partida, float deltaTime)
@@ -45,12 +47,13 @@ void actualizarDanioContacto(Partida& partida, float deltaTime)
     if (jugador.tiempoInvulnerabilidad > 0.f)
         return;
 
-    for (const Blanco& blanco : partida.blancos)
+    for (const Enemigo& enemigo : partida.enemigos)
     {
-        const float sumaRadios = jugador.radio + blanco.radio;
-        if ((jugador.posicion - blanco.posicion).lengthSquared() <= sumaRadios * sumaRadios)
+        const float sumaRadios = jugador.radio + enemigo.radio;
+        const Vector2 separacion = restarVectores(jugador.posicion, enemigo.posicion);
+        if (longitudCuadrada(separacion) <= sumaRadios * sumaRadios)
         {
-            jugador.vidaActual = std::max(0, jugador.vidaActual - blanco.danoContacto);
+            jugador.vidaActual = std::max(0, jugador.vidaActual - enemigo.danoContacto);
             if (jugador.vidaActual > 0)
                 jugador.tiempoInvulnerabilidad = Jugador::duracionInvulnerabilidad;
             return;
@@ -73,30 +76,33 @@ void actualizarProyectiles(Partida& partida, float deltaTime)
             continue;
         }
 
-        const sf::Vector2f tramo = proyectil.velocidad * deltaTime;
-        auto blancoImpactado = partida.blancos.end();
+        const Vector2 tramo = escalarVector(proyectil.velocidad, deltaTime);
+        auto enemigoImpactado = partida.enemigos.end();
         float primerAvance = 2.f;
-        for (auto blanco = partida.blancos.begin(); blanco != partida.blancos.end(); ++blanco)
+        for (auto enemigo = partida.enemigos.begin(); enemigo != partida.enemigos.end(); ++enemigo)
         {
-            const float avance = avanceHastaImpacto(proyectil.posicion, tramo, *blanco);
+            const float avance = avanceHastaImpacto(proyectil.posicion, tramo, *enemigo);
             if (avance <= 1.f && avance < primerAvance)
             {
                 primerAvance = avance;
-                blancoImpactado = blanco;
+                enemigoImpactado = enemigo;
             }
         }
 
-        if (blancoImpactado != partida.blancos.end())
+        if (enemigoImpactado != partida.enemigos.end())
         {
-            blancoImpactado->vidaActual = std::max(0, blancoImpactado->vidaActual - Proyectil::danio);
-            if (blancoImpactado->vidaActual == 0)
-                partida.blancos.erase(blancoImpactado);
+            enemigoImpactado->vidaActual = std::max(0, enemigoImpactado->vidaActual - Proyectil::danio);
+            if (enemigoImpactado->vidaActual == 0)
+            {
+                partida.enemigos.erase(enemigoImpactado);
+                ++partida.enemigosDerrotados;
+            }
 
             proyectil.activo = false;
             continue;
         }
 
-        proyectil.posicion += tramo;
+        proyectil.posicion = sumarVectores(proyectil.posicion, tramo);
         proyectil.activo = !tocaPared(proyectil.posicion, partida.tamanoEscena);
     }
 

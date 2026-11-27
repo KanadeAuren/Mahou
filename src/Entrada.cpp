@@ -1,23 +1,21 @@
 #include "Entrada.h"
 #include "DatosPartida.h"
-#include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Window/Keyboard.hpp>
 
-sf::Vector2f obtenerApuntado(const sf::RenderWindow& ventana, const Jugador& jugador,
-                            sf::Vector2i cursorPixel)
+Vector2 obtenerApuntado(const Jugador& jugador, Vector2 cursor)
 {
-    const sf::Vector2f cursor = ventana.mapPixelToCoords(cursorPixel);
-    const sf::Vector2f diferencia = cursor - jugador.posicion;
-    if (diferencia == sf::Vector2f{})
+    const Vector2 diferencia = restarVectores(cursor, jugador.posicion);
+    const float distancia = longitud(diferencia);
+    if (distancia == 0.f)
         return jugador.direccionApuntado;
 
-    return diferencia.normalized();
+    return dividirVector(diferencia, distancia);
 }
 
-sf::Vector2f obtenerDireccionMovimiento()
+Vector2 obtenerDireccionMovimiento()
 {
     using Tecla = sf::Keyboard::Key;
-    sf::Vector2f direccion{};
+    Vector2 direccion{};
 
     if (sf::Keyboard::isKeyPressed(Tecla::W))
         direccion.y -= 1.f;
@@ -28,8 +26,6 @@ sf::Vector2f obtenerDireccionMovimiento()
     if (sf::Keyboard::isKeyPressed(Tecla::D))
         direccion.x += 1.f;
 
-    if (direccion != sf::Vector2f{})
-        direccion = direccion.normalized();
-
-    return direccion;
+    const float magnitud = longitud(direccion);
+    return magnitud > 0.f ? dividirVector(direccion, magnitud) : direccion;
 }
