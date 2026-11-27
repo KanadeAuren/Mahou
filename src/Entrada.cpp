@@ -1,6 +1,16 @@
 #include "Entrada.h"
 #include "DatosPartida.h"
+#include "Historial.h"
 #include <SFML/Window/Keyboard.hpp>
+
+void actualizarNombreJugador(std::string& nombre, char32_t caracter)
+{
+    if (caracter == U'\b' && !nombre.empty())
+        nombre.pop_back();
+    else if (caracter >= U' ' && caracter <= U'~' &&
+             nombre.size() < RegistroPartida::capacidadNombre - 1)
+        nombre += static_cast<char>(caracter);
+}
 
 Vector2 obtenerApuntado(const Jugador& jugador, Vector2 cursor)
 {

@@ -3,10 +3,12 @@
 #include "DatosPartida.h"
 #include "Entidades.h"
 #include "Entrada.h"
+#include "Historial.h"
 #include "Presentacion.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Event.hpp>
+#include <SFML/Window/Keyboard.hpp>
 #include <SFML/Window/Mouse.hpp>
 #include <random>
 
@@ -22,6 +24,8 @@ void ejecutarJuego()
     std::mt19937 generador(std::random_device{}());
     Presentacion presentacion = prepararPresentacion(ventana, partida);
     sf::Clock relojFotograma;
+    std::string nombreJugador;
+    std::string mensajeRegistro;
 
     while (ventana.isOpen())
     {
@@ -31,6 +35,22 @@ void ejecutarJuego()
             {
                 ventana.close();
                 break;
+            }
+
+            if (partida.resultado != ResultadoPartida::EnCurso && mensajeRegistro.empty())
+            {
+                if (const auto* texto = evento->getIf<sf::Event::TextEntered>())
+                    actualizarNombreJugador(nombreJugador, texto->unicode);
+
+                const auto* tecla = evento->getIf<sf::Event::KeyPressed>();
+                if (tecla && tecla->code == sf::Keyboard::Key::Enter &&
+                    nombreJugador.find_first_not_of(' ') != std::string::npos)
+                {
+                    const RegistroPartida registro = construirRegistroPartida(nombreJugador, partida);
+                    mensajeRegistro = registrarPartida("historial.dat", registro)
+                        ? "Partida guardada en historial.dat"
+                        : "Error al guardar historial.dat";
+                }
             }
 
             const auto* clic = evento->getIf<sf::Event::MouseButtonPressed>();
@@ -69,6 +89,6 @@ void ejecutarJuego()
             }
         }
 
-        dibujarPartida(ventana, partida, presentacion);
+        dibujarPartida(ventana, partida, presentacion, nombreJugador, mensajeRegistro);
     }
 }

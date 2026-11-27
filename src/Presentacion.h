@@ -4,6 +4,7 @@
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/View.hpp>
 #include "Vector2.h"
+#include <string>
 
 namespace sf { class RenderWindow; }
 struct Jugador;
@@ -24,4 +25,5 @@ Presentacion prepararPresentacion(const sf::RenderWindow& ventana, const Partida
 void actualizarCamara(Presentacion& presentacion, const Partida& partida);
 Vector2 convertirCursorAlMundo(const sf::RenderWindow& ventana, const Presentacion& presentacion,
                               sf::Vector2i cursorPixel);
-void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion);
+void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion,
+                   const std::string& nombreJugador, const std::string& mensajeRegistro);

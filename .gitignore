@@ -1,5 +1,6 @@
 # Compilaciones y archivos generados
 /build/
 /build-*/
+/historial.dat
 # Archivos temporales
 *.log

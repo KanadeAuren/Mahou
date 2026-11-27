@@ -46,7 +46,8 @@ void dibujarIndicadores(sf::RenderWindow& ventana, const sf::Font& fuente, const
     ventana.draw(texto);
 }
 
-void dibujarResultado(sf::RenderWindow& ventana, const sf::Font& fuente, ResultadoPartida resultado)
+void dibujarResultado(sf::RenderWindow& ventana, const sf::Font& fuente, ResultadoPartida resultado,
+                     const std::string& nombreJugador, const std::string& mensajeRegistro)
 {
     const sf::View& vista = ventana.getDefaultView();
     sf::RectangleShape fondo(vista.getSize());
@@ -62,6 +63,16 @@ void dibujarResultado(sf::RenderWindow& ventana, const sf::Font& fuente, Resulta
     texto.setOrigin(limites.position + limites.size / 2.f);
     texto.setPosition(vista.getCenter());
     ventana.draw(texto);
+
+    const std::string detalle = mensajeRegistro.empty()
+        ? "Escribe tu nombre (sin tildes) y pulsa Enter\nNombre: " + nombreJugador + "_"
+        : mensajeRegistro;
+    sf::Text registro(fuente, detalle, 32);
+    const auto limitesRegistro = registro.getLocalBounds();
+    registro.setOrigin({limitesRegistro.position.x + limitesRegistro.size.x / 2.f,
+                        limitesRegistro.position.y});
+    registro.setPosition(vista.getCenter() + sf::Vector2f{0.f, 65.f});
+    ventana.draw(registro);
 }
 }
 
@@ -120,7 +131,8 @@ actualizarCamara(presentacion, partida);
 return presentacion;
 }
 
-void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion)
+void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion,
+                   const std::string& nombreJugador, const std::string& mensajeRegistro)
 {
     const Jugador& jugador = partida.jugador;
     const sf::Color colorJugador(220, 150, 240);
@@ -161,7 +173,7 @@ void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentac
     }
     ventana.setView(ventana.getDefaultView());
     if (partida.resultado != ResultadoPartida::EnCurso)
-        dibujarResultado(ventana, presentacion.fuente, partida.resultado);
+        dibujarResultado(ventana, presentacion.fuente, partida.resultado, nombreJugador, mensajeRegistro);
 
     dibujarIndicadores(ventana, presentacion.fuente, partida);
     ventana.display();
