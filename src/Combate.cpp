@@ -40,6 +40,13 @@ void crearProyectil(Partida& partida, Vector2 direccionDisparo)
     partida.proyectiles.push_back({posicion, velocidad});
 }
 
+bool colisionanCirculos(Vector2 centroA, float radioA, Vector2 centroB, float radioB)
+{
+    const Vector2 separacion = restarVectores(centroA, centroB);
+    const float sumaRadios = radioA + radioB;
+    return longitudCuadrada(separacion) <= sumaRadios * sumaRadios;
+}
+
 void actualizarDanioContacto(Partida& partida, float deltaTime)
 {
     Jugador& jugador = partida.jugador;
@@ -49,9 +56,7 @@ void actualizarDanioContacto(Partida& partida, float deltaTime)
 
     for (const Enemigo& enemigo : partida.enemigos)
     {
-        const float sumaRadios = jugador.radio + enemigo.radio;
-        const Vector2 separacion = restarVectores(jugador.posicion, enemigo.posicion);
-        if (longitudCuadrada(separacion) <= sumaRadios * sumaRadios)
+        if (colisionanCirculos(jugador.posicion, jugador.radio, enemigo.posicion, enemigo.radio))
         {
             jugador.vidaActual = std::max(0, jugador.vidaActual - enemigo.danoContacto);
             if (jugador.vidaActual > 0)

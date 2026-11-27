@@ -10,7 +10,21 @@
 #include <SFML/Window/Event.hpp>
 #include <SFML/Window/Keyboard.hpp>
 #include <SFML/Window/Mouse.hpp>
+#include <optional>
 #include <random>
+
+namespace
+{
+constexpr char rutaHistorial[] = "historial.dat";
+
+void reiniciarPartida(Partida& partida)
+{
+    const Vector2 tamanoEscenario = partida.tamanoEscenario;
+    partida = Partida{};
+    partida.tamanoEscenario = tamanoEscenario;
+    partida.jugador.posicion = dividirVector(tamanoEscenario, 2.f);
+}
+}
 
 void ejecutarJuego()
 {
@@ -20,63 +34,143 @@ void ejecutarJuego()
     Partida partida{};
     partida.tamanoEscenario = {26400.f, 14000.f};
     Jugador& jugador = partida.jugador;
-    jugador.posicion = dividirVector(partida.tamanoEscenario, 2.f);
+    reiniciarPartida(partida);
     std::mt19937 generador(std::random_device{}());
     Presentacion presentacion = prepararPresentacion(ventana, partida);
     sf::Clock relojFotograma;
     std::string nombreJugador;
     std::string mensajeRegistro;
     Pantalla pantalla = Pantalla::Menu;
+    bool enPausa = false;
+    std::vector<RegistroPartida> registros;
+    bool historialValido = true;
+    std::size_t paginaHistorial = 0;
+    std::string nombreConsulta;
+    std::optional<EstadisticasJugador> estadisticas;
 
     while (ventana.isOpen())
     {
         while (const auto evento = ventana.pollEvent())
         {
-            if (evento->is<sf::Event::Closed>())
+            const auto* clic = evento->getIf<sf::Event::MouseButtonPressed>();
+            const bool clicIzquierdo = clic && clic->button == sf::Mouse::Button::Left && ventana.hasFocus();
+            if (evento->is<sf::Event::Closed>() ||
+                (pantalla == Pantalla::Menu && clicIzquierdo && seleccionoSalirDelJuego(ventana, clic->position)))
             {
                 ventana.close();
                 break;
             }
 
+            const auto* teclaLiberada = evento->getIf<sf::Event::KeyReleased>();
+            if (pantalla == Pantalla::Partida && ventana.hasFocus() &&
+                teclaLiberada && teclaLiberada->code == sf::Keyboard::Key::Escape)
+            {
+                enPausa = !enPausa;
+                relojFotograma.restart();
+                continue;
+            }
+
+            const auto* tecla = evento->getIf<sf::Event::KeyPressed>();
             if (pantalla == Pantalla::Resultados && mensajeRegistro.empty())
             {
                 if (const auto* texto = evento->getIf<sf::Event::TextEntered>())
                     actualizarNombreJugador(nombreJugador, texto->unicode);
 
-                const auto* tecla = evento->getIf<sf::Event::KeyPressed>();
                 if (tecla && tecla->code == sf::Keyboard::Key::Enter &&
                     nombreJugador.find_first_not_of(' ') != std::string::npos)
                 {
                     const RegistroPartida registro = construirRegistroPartida(nombreJugador, partida);
-                    mensajeRegistro = registrarPartida("historial.dat", registro)
+                    mensajeRegistro = registrarPartida(rutaHistorial, registro)
                         ? "Partida guardada en historial.dat"
                         : "Error al guardar historial.dat";
                 }
             }
+            else if (pantalla == Pantalla::EstadisticasPorJugador && historialValido)
+            {
+                if (const auto* texto = evento->getIf<sf::Event::TextEntered>())
+                {
+                    const auto longitudAnterior = nombreConsulta.size();
+                    actualizarNombreJugador(nombreConsulta, texto->unicode);
+                    if (nombreConsulta.size() != longitudAnterior)
+                        estadisticas.reset();
+                }
+                if (tecla && tecla->code == sf::Keyboard::Key::Enter &&
+                    nombreConsulta.find_first_not_of(' ') != std::string::npos)
+                    estadisticas = calcularEstadisticas(registros, nombreConsulta);
+            }
+            else if (pantalla == Pantalla::MejoresPartidas && tecla)
+            {
+                if (tecla->code == sf::Keyboard::Key::PageUp && paginaHistorial > 0)
+                    --paginaHistorial;
+                if (tecla->code == sf::Keyboard::Key::PageDown &&
+                    (paginaHistorial + 1) * Presentacion::partidasPorPagina < registros.size())
+                    ++paginaHistorial;
+            }
 
-            const auto* clic = evento->getIf<sf::Event::MouseButtonPressed>();
-            if (!clic || clic->button != sf::Mouse::Button::Left || !ventana.hasFocus())
+            if (!clicIzquierdo)
                 continue;
 
             if (pantalla == Pantalla::Partida)
             {
+                if (enPausa)
+                {
+                    switch (seleccionarOpcionPausa(ventana, clic->position))
+                    {
+                        case OpcionPausa::Reanudar:
+                            enPausa = false;
+                            relojFotograma.restart();
+                            break;
+                        case OpcionPausa::Ajustes:
+                            pantalla = Pantalla::Ajustes;
+                            break;
+                        case OpcionPausa::Reiniciar:
+                            reiniciarPartida(partida);
+                            actualizarCamara(presentacion, partida);
+                            enPausa = false;
+                            relojFotograma.restart();
+                            break;
+                        case OpcionPausa::Menu:
+                            enPausa = false;
+                            pantalla = Pantalla::Menu;
+                            break;
+                        case OpcionPausa::Ninguna:
+                            break;
+                    }
+                    continue;
+                }
                 const Vector2 cursor = convertirCursorAlMundo(ventana, presentacion, clic->position);
                 const Vector2 direccion = obtenerApuntado(jugador, cursor);
                 crearProyectil(partida, direccion);
             }
             else
             {
+                const Pantalla anterior = pantalla;
                 pantalla = seleccionarPantalla(ventana, pantalla, clic->position);
+                if (pantalla == Pantalla::Menu && enPausa)
+                {
+                    pantalla = Pantalla::Partida;
+                    continue;
+                }
                 if (pantalla == Pantalla::Partida)
                 {
-                    const Vector2 tamanoEscenario = partida.tamanoEscenario;
-                    partida = Partida{};
-                    partida.tamanoEscenario = tamanoEscenario;
-                    jugador.posicion = dividirVector(tamanoEscenario, 2.f);
+                    reiniciarPartida(partida);
                     actualizarCamara(presentacion, partida);
                     nombreJugador.clear();
                     mensajeRegistro.clear();
                     relojFotograma.restart();
+                }
+                else if (pantalla != anterior && pantalla == Pantalla::MejoresPartidas)
+                {
+                    historialValido = leerHistorial(rutaHistorial, registros);
+                    if (historialValido)
+                        registros = ordenarMejoresPartidas(registros);
+                    paginaHistorial = 0;
+                }
+                else if (pantalla != anterior && pantalla == Pantalla::EstadisticasPorJugador)
+                {
+                    historialValido = leerHistorial(rutaHistorial, registros);
+                    nombreConsulta.clear();
+                    estadisticas.reset();
                 }
             }
         }
@@ -85,7 +179,7 @@ void ejecutarJuego()
             break;
 
         const float deltaTime = relojFotograma.restart().asSeconds();
-        if (pantalla == Pantalla::Partida && ventana.hasFocus())
+        if (pantalla == Pantalla::Partida && !enPausa && ventana.hasFocus())
         {
             actualizarOleadas(partida, deltaTime);
             actualizarJugador(partida, obtenerDireccionMovimiento(), deltaTime);
@@ -110,8 +204,13 @@ void ejecutarJuego()
         }
 
         if (pantalla == Pantalla::Partida || pantalla == Pantalla::Resultados)
-            dibujarPartida(ventana, partida, presentacion, nombreJugador, mensajeRegistro);
+            dibujarPartida(ventana, partida, presentacion, nombreJugador, mensajeRegistro, enPausa);
+        else if (pantalla == Pantalla::MejoresPartidas)
+            mostrarMejoresPartidas(ventana, presentacion, registros, paginaHistorial, historialValido);
+        else if (pantalla == Pantalla::EstadisticasPorJugador)
+            mostrarEstadisticas(ventana, presentacion, nombreConsulta, estadisticas ? &*estadisticas : nullptr,
+                                historialValido);
         else
-            dibujarMenuOPanel(ventana, presentacion, pantalla);
+            dibujarMenuOPanel(ventana, presentacion, pantalla, enPausa);
     }
 }

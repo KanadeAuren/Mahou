@@ -1,9 +1,12 @@
 #include "Presentacion.h"
 #include "DatosPartida.h"
+#include "Historial.h"
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Text.hpp>
 #include <algorithm>
+#include <iomanip>
+#include <sstream>
 #include <string>
 
 namespace
@@ -19,6 +22,20 @@ constexpr OpcionMenu opcionesMenu[]{
     {U"Ajustes", Pantalla::Ajustes},
     {U"Mejores partidas", Pantalla::MejoresPartidas},
     {U"Estadísticas por jugador", Pantalla::EstadisticasPorJugador}
+};
+
+struct BotonPausa
+{
+    const char32_t* titulo;
+    OpcionPausa opcion;
+    float desplazamiento;
+};
+
+constexpr BotonPausa opcionesPausa[]{
+    {U"Reanudar", OpcionPausa::Reanudar, -110.f},
+    {U"Configuración", OpcionPausa::Ajustes, -16.f},
+    {U"Reiniciar", OpcionPausa::Reiniciar, 78.f},
+    {U"Salir al menú", OpcionPausa::Menu, 172.f}
 };
 
 sf::FloatRect areaBoton(const sf::RenderWindow& ventana, float desplazamiento)
@@ -50,6 +67,7 @@ void dibujarBoton(sf::RenderWindow& ventana, const sf::Font& fuente,
 }
 
 constexpr float alturaVolver = 230.f;
+constexpr float alturaSalirDelJuego = 266.f;
 
 sf::Vector2f aVectorSFML(Vector2 vector)
 {
@@ -89,14 +107,29 @@ void dibujarIndicadores(sf::RenderWindow& ventana, const sf::Font& fuente, const
     ventana.draw(texto);
 }
 
-void dibujarResultado(sf::RenderWindow& ventana, const sf::Font& fuente, ResultadoPartida resultado,
-                     const std::string& nombreJugador, const std::string& mensajeRegistro)
+void oscurecerEscena(sf::RenderWindow& ventana)
 {
     const sf::View& vista = ventana.getDefaultView();
     sf::RectangleShape fondo(vista.getSize());
     fondo.setPosition(vista.getCenter() - vista.getSize() / 2.f);
     fondo.setFillColor(sf::Color(14, 10, 21, 160));
     ventana.draw(fondo);
+}
+
+void dibujarPausa(sf::RenderWindow& ventana, const sf::Font& fuente)
+{
+    oscurecerEscena(ventana);
+    const auto centro = ventana.getDefaultView().getCenter();
+    dibujarTextoCentrado(ventana, fuente, U"Pausa", 72, centro + sf::Vector2f{0.f, -245.f});
+    for (const auto& boton : opcionesPausa)
+        dibujarBoton(ventana, fuente, boton.titulo, areaBoton(ventana, boton.desplazamiento));
+}
+
+void dibujarResultado(sf::RenderWindow& ventana, const sf::Font& fuente, ResultadoPartida resultado,
+                     const std::string& nombreJugador, const std::string& mensajeRegistro)
+{
+    oscurecerEscena(ventana);
+    const sf::View& vista = ventana.getDefaultView();
 
     const bool victoria = resultado == ResultadoPartida::Victoria;
     sf::Text texto(fuente, victoria ? "VICTORIA" : "DERROTA", 76);
@@ -140,7 +173,27 @@ Pantalla seleccionarPantalla(const sf::RenderWindow& ventana, Pantalla pantalla,
     return pantalla;
 }
 
-void dibujarMenuOPanel(sf::RenderWindow& ventana, const Presentacion& presentacion, Pantalla pantalla)
+bool seleccionoSalirDelJuego(const sf::RenderWindow& ventana, sf::Vector2i cursorPixel)
+{
+    const auto cursor = ventana.mapPixelToCoords(cursorPixel, ventana.getDefaultView());
+    return areaBoton(ventana, alturaSalirDelJuego).contains(cursor);
+}
+
+OpcionPausa seleccionarOpcionPausa(const sf::RenderWindow& ventana, sf::Vector2i cursorPixel)
+{
+    const auto cursor = ventana.mapPixelToCoords(cursorPixel, ventana.getDefaultView());
+    for (const auto& boton : opcionesPausa)
+    {
+        if (areaBoton(ventana, boton.desplazamiento).contains(cursor))
+            return boton.opcion;
+    }
+    return OpcionPausa::Ninguna;
+}
+
+namespace
+{
+void dibujarMarcoMenu(sf::RenderWindow& ventana, const Presentacion& presentacion, Pantalla pantalla,
+                      bool desdePausa)
 {
     ventana.setView(ventana.getDefaultView());
     ventana.clear(sf::Color(25, 20, 35));
@@ -160,10 +213,96 @@ void dibujarMenuOPanel(sf::RenderWindow& ventana, const Presentacion& presentaci
             dibujarBoton(ventana, presentacion.fuente, opcion.titulo, areaBoton(ventana, desplazamiento));
             desplazamiento += 94.f;
         }
+        dibujarBoton(ventana, presentacion.fuente, U"Salir del juego", areaBoton(ventana, alturaSalirDelJuego));
     }
     else
     {
-        dibujarBoton(ventana, presentacion.fuente, U"Volver al menú", areaBoton(ventana, alturaVolver));
+        const char32_t* volver = desdePausa ? U"Volver a la pausa" : U"Volver al menú";
+        dibujarBoton(ventana, presentacion.fuente, volver, areaBoton(ventana, alturaVolver));
+    }
+}
+
+std::string formatearDecimal(float valor)
+{
+    std::ostringstream texto;
+    texto << std::fixed << std::setprecision(2) << valor;
+    return texto.str();
+}
+}
+
+void dibujarMenuOPanel(sf::RenderWindow& ventana, const Presentacion& presentacion, Pantalla pantalla,
+                      bool desdePausa)
+{
+    dibujarMarcoMenu(ventana, presentacion, pantalla, desdePausa);
+    ventana.display();
+}
+
+void mostrarMejoresPartidas(sf::RenderWindow& ventana, const Presentacion& presentacion,
+                            const std::vector<RegistroPartida>& registros, std::size_t pagina, bool historialValido)
+{
+    dibujarMarcoMenu(ventana, presentacion, Pantalla::MejoresPartidas, false);
+    const auto centro = ventana.getDefaultView().getCenter();
+    const auto& fuente = presentacion.fuente;
+    if (!historialValido || registros.empty())
+    {
+        dibujarTextoCentrado(ventana, fuente,
+                             historialValido ? U"Todavía no hay partidas guardadas." : U"No se pudo leer historial.dat.",
+                             32, centro);
+    }
+    else
+    {
+        dibujarTextoCentrado(ventana, fuente, U"Posición", 26, centro + sf::Vector2f{-700.f, -165.f});
+        dibujarTextoCentrado(ventana, fuente, U"Jugador", 26, centro + sf::Vector2f{-330.f, -165.f});
+        dibujarTextoCentrado(ventana, fuente, U"Resultado", 26, centro + sf::Vector2f{230.f, -165.f});
+        dibujarTextoCentrado(ventana, fuente, U"Tiempo", 26, centro + sf::Vector2f{580.f, -165.f});
+        const std::size_t inicio = pagina * Presentacion::partidasPorPagina;
+        const std::size_t fin = std::min(inicio + Presentacion::partidasPorPagina, registros.size());
+        float fila = -120.f;
+        for (std::size_t i = inicio; i < fin; ++i)
+        {
+            const auto& registro = registros[i];
+            dibujarTextoCentrado(ventana, fuente, std::to_string(i + 1), 25, centro + sf::Vector2f{-700.f, fila});
+            dibujarTextoCentrado(ventana, fuente, registro.nombreJugador, 25, centro + sf::Vector2f{-330.f, fila});
+            dibujarTextoCentrado(ventana, fuente, registro.resultado == ResultadoPartida::Victoria ? U"Victoria" : U"Derrota",
+                                 25, centro + sf::Vector2f{230.f, fila});
+            dibujarTextoCentrado(ventana, fuente, formatearDecimal(registro.tiempoSupervivencia) + " s",
+                                 25, centro + sf::Vector2f{580.f, fila});
+            fila += 40.f;
+        }
+        if (registros.size() > Presentacion::partidasPorPagina)
+        {
+            const auto totalPaginas = (registros.size() - 1) / Presentacion::partidasPorPagina + 1;
+            const std::string indicador = std::to_string(pagina + 1) + "/" + std::to_string(totalPaginas) +
+                                          "  |  Re Pag / Av Pag";
+            dibujarTextoCentrado(ventana, fuente, indicador, 24, centro + sf::Vector2f{0.f, 170.f});
+        }
+    }
+    ventana.display();
+}
+
+void mostrarEstadisticas(sf::RenderWindow& ventana, const Presentacion& presentacion, const std::string& nombre,
+                         const EstadisticasJugador* estadisticas, bool historialValido)
+{
+    dibujarMarcoMenu(ventana, presentacion, Pantalla::EstadisticasPorJugador, false);
+    const auto centro = ventana.getDefaultView().getCenter();
+    const auto& fuente = presentacion.fuente;
+    if (!historialValido)
+    {
+        dibujarTextoCentrado(ventana, fuente, U"No se pudo leer historial.dat.", 32, centro);
+    }
+    else
+    {
+        dibujarTextoCentrado(ventana, fuente, U"Escribe el nombre registrado y pulsa Enter", 30,
+                             centro + sf::Vector2f{0.f, -145.f});
+        dibujarTextoCentrado(ventana, fuente, "Nombre: " + nombre + "_", 34, centro + sf::Vector2f{0.f, -90.f});
+        if (estadisticas)
+        {
+            const std::string resumen =
+                "Partidas jugadas: " + std::to_string(estadisticas->partidasJugadas) +
+                "\nVictorias: " + formatearDecimal(estadisticas->porcentajeVictorias) + " %" +
+                "\nTiempo promedio: " + formatearDecimal(estadisticas->tiempoPromedio) + " s";
+            dibujarTextoCentrado(ventana, fuente, resumen, 32, centro + sf::Vector2f{0.f, 60.f});
+        }
     }
     ventana.display();
 }
@@ -224,7 +363,7 @@ return presentacion;
 }
 
 void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion,
-                   const std::string& nombreJugador, const std::string& mensajeRegistro)
+                   const std::string& nombreJugador, const std::string& mensajeRegistro, bool enPausa)
 {
     const Jugador& jugador = partida.jugador;
     const sf::Color colorJugador(220, 150, 240);
@@ -266,6 +405,8 @@ void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentac
     ventana.setView(ventana.getDefaultView());
     if (partida.resultado != ResultadoPartida::EnCurso)
         dibujarResultado(ventana, presentacion.fuente, partida.resultado, nombreJugador, mensajeRegistro);
+    else if (enPausa)
+        dibujarPausa(ventana, presentacion.fuente);
 
     dibujarIndicadores(ventana, presentacion.fuente, partida);
     ventana.display();
