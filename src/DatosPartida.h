@@ -75,10 +75,18 @@ enum class ResultadoPartida
     Derrota
 };
 
+struct GrupoOleada
+{
+    TipoEnemigo tipo = TipoEnemigo::Basico;
+    int cantidad = 0;
+};
+
+using GruposOleada = std::array<GrupoOleada, 6>;
+
 struct PlanificarOleada
 {
     float instanteInicio;
-    std::array<int, Enemigo::atributosPorTipo.size()> cantidadesPorTipo;
+    GruposOleada grupos;
 };
 
 struct Partida
@@ -88,13 +96,12 @@ struct Partida
     static constexpr int maxIntentosGeneracion = 30;
     static constexpr std::size_t maxEnemigos = 10;
 
-    // Cantidades en el orden de TipoEnemigo.
     static constexpr std::array<PlanificarOleada, 5> planOleadas{{
-        { 0.f, {10, 0, 3, 0, 0}},
-        {10.f, {4, 3, 0, 0, 0}},
-        {30.f, {2, 2, 2, 0, 0}},
-        {40.f, {0, 0, 0, 1, 0}},
-        {50.f, {0, 0, 0, 0, 1}}
+        { 0.f, {{{TipoEnemigo::Basico, 4}, {TipoEnemigo::Tanque, 3} ,{TipoEnemigo::Rapido, 2}, {TipoEnemigo::Tanque, 3}, {TipoEnemigo::Rapido, 5}}}},
+        {10.f, {{{TipoEnemigo::Basico, 4}, {TipoEnemigo::Rapido, 3}}}},
+        {30.f, {{{TipoEnemigo::Basico, 2}, {TipoEnemigo::Rapido, 2}, {TipoEnemigo::Tanque, 2}}}},
+        {40.f, {{{TipoEnemigo::Minijefe, 1}}}},
+        {50.f, {{{TipoEnemigo::Jefe, 1}}}}
     }};
 
     Vector2 tamanoEscena;
@@ -104,7 +111,7 @@ struct Partida
     float tiempoTranscurrido = 0.f;
     std::size_t oleadaActual = 0;
     int enemigosDerrotados = 0;
-    std::array<decltype(PlanificarOleada::cantidadesPorTipo), planOleadas.size()> aparicionesPendientes{};
+    std::array<GruposOleada, planOleadas.size()> aparicionesPendientes{};
     float tiempoHastaGeneracion = intervaloGeneracion;
     ResultadoPartida resultado = ResultadoPartida::EnCurso;
 };

@@ -50,7 +50,7 @@ void actualizarOleadas(Partida& partida, float deltaTime)
         if (partida.tiempoTranscurrido < siguiente.instanteInicio)
             break;
 
-        partida.aparicionesPendientes[partida.oleadaActual] = siguiente.cantidadesPorTipo;
+        partida.aparicionesPendientes[partida.oleadaActual] = siguiente.grupos;
         ++partida.oleadaActual;
     }
 }
@@ -96,14 +96,13 @@ void actualizarGeneracion(Partida& partida, float deltaTime, std::mt19937& gener
 
     for (std::size_t oleada = 0; oleada < partida.oleadaActual; ++oleada)
     {
-        auto& cantidades = partida.aparicionesPendientes[oleada];
-        for (std::size_t tipo = 0; tipo < cantidades.size(); ++tipo)
+        for (GrupoOleada& grupo : partida.aparicionesPendientes[oleada])
         {
-            if (cantidades[tipo] == 0)
+            if (grupo.cantidad <= 0)
                 continue;
 
-            if (generarEnemigo(partida, static_cast<TipoEnemigo>(tipo), generador))
-                --cantidades[tipo];
+            if (generarEnemigo(partida, grupo.tipo, generador))
+                --grupo.cantidad;
             return;
         }
     }
