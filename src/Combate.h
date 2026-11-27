@@ -5,5 +5,5 @@
 struct Partida;
 
 void crearProyectil(Partida& partida, Vector2 direccionDisparo);
-void actualizarProyectiles(Partida& partida, float deltaTime);
+bool actualizarProyectiles(Partida& partida, float deltaTime);
 void actualizarDanioContacto(Partida& partida, float deltaTime);

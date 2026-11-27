@@ -61,18 +61,29 @@ bool generarEnemigo(Partida& partida, TipoEnemigo tipo, std::mt19937& generador)
 {
     Enemigo enemigo = crearEnemigo(tipo, {});
     const float radio = enemigo.radio;
-    if (partida.tamanoEscenario.x < 2.f * radio ||
-        partida.tamanoEscenario.y < 2.f * radio)
+    const float distanciaMinima = Partida::distanciaMinimaGeneracion + radio;
+    const float distanciaMaxima = Partida::distanciaMaximaGeneracion;
+    if (distanciaMaxima <= distanciaMinima)
         return false;
 
-    std::uniform_real_distribution<float> elegirX(radio, partida.tamanoEscenario.x - radio);
-    std::uniform_real_distribution<float> elegirY(radio, partida.tamanoEscenario.y - radio);
-    const float distanciaMinima = Partida::distanciaMinimaGeneracion + radio;
+    const Vector2 centro = partida.jugador.posicion;
+    const float minX = std::max(radio, centro.x - distanciaMaxima);
+    const float maxX = std::min(partida.tamanoEscenario.x - radio, centro.x + distanciaMaxima);
+    const float minY = std::max(radio, centro.y - distanciaMaxima);
+    const float maxY = std::min(partida.tamanoEscenario.y - radio, centro.y + distanciaMaxima);
+    if (minX > maxX || minY > maxY)
+        return false;
+
+    std::uniform_real_distribution<float> elegirX(minX, maxX);
+    std::uniform_real_distribution<float> elegirY(minY, maxY);
+    const float minimoCuadrado = distanciaMinima * distanciaMinima;
+    const float maximoCuadrado = distanciaMaxima * distanciaMaxima;
 
     for (int intento = 0; intento < Partida::maxIntentosGeneracion; ++intento)
     {
         const Vector2 posicion{elegirX(generador), elegirY(generador)};
-        if (longitudCuadrada(restarVectores(posicion, partida.jugador.posicion)) > distanciaMinima * distanciaMinima)
+        const float distanciaCuadrada = longitudCuadrada(restarVectores(posicion, centro));
+        if (distanciaCuadrada > minimoCuadrado && distanciaCuadrada <= maximoCuadrado)
         {
             enemigo.posicion = posicion;
             partida.enemigos.push_back(enemigo);

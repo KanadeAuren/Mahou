@@ -46,7 +46,7 @@ void dibujarIndicadores(sf::RenderWindow& ventana, const sf::Font& fuente, const
     ventana.draw(texto);
 }
 
-void dibujarDerrota(sf::RenderWindow& ventana, const sf::Font& fuente)
+void dibujarResultado(sf::RenderWindow& ventana, const sf::Font& fuente, ResultadoPartida resultado)
 {
     const sf::View& vista = ventana.getDefaultView();
     sf::RectangleShape fondo(vista.getSize());
@@ -54,9 +54,10 @@ void dibujarDerrota(sf::RenderWindow& ventana, const sf::Font& fuente)
     fondo.setFillColor(sf::Color(14, 10, 21, 160));
     ventana.draw(fondo);
 
-    sf::Text texto(fuente, "DERROTA", 76);
+    const bool victoria = resultado == ResultadoPartida::Victoria;
+    sf::Text texto(fuente, victoria ? "VICTORIA" : "DERROTA", 76);
     texto.setStyle(sf::Text::Bold);
-    texto.setFillColor(sf::Color(255, 110, 120));
+    texto.setFillColor(victoria ? sf::Color(130, 240, 170) : sf::Color(255, 110, 120));
     const auto limites = texto.getLocalBounds();
     texto.setOrigin(limites.position + limites.size / 2.f);
     texto.setPosition(vista.getCenter());
@@ -159,8 +160,8 @@ void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentac
         ventana.draw(presentacion.dibujoProyectil);
     }
     ventana.setView(ventana.getDefaultView());
-    if (partida.resultado == ResultadoPartida::Derrota)
-        dibujarDerrota(ventana, presentacion.fuente);
+    if (partida.resultado != ResultadoPartida::EnCurso)
+        dibujarResultado(ventana, presentacion.fuente, partida.resultado);
 
     dibujarIndicadores(ventana, presentacion.fuente, partida);
     ventana.display();

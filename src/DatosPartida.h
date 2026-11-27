@@ -93,6 +93,7 @@ struct Partida
 {
     static constexpr float intervaloGeneracion = 0.5;
     static constexpr float distanciaMinimaGeneracion = 600.f;
+    static constexpr float distanciaMaximaGeneracion = 4.f * distanciaMinimaGeneracion;
     static constexpr int maxIntentosGeneracion = 30;
     static constexpr std::size_t maxEnemigos = 10;
 

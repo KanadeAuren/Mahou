@@ -61,8 +61,9 @@ void actualizarDanioContacto(Partida& partida, float deltaTime)
     }
 }
 
-void actualizarProyectiles(Partida& partida, float deltaTime)
+bool actualizarProyectiles(Partida& partida, float deltaTime)
 {
+    bool jefeDerrotado = false;
     auto& proyectiles = partida.proyectiles;
     for (Proyectil& proyectil : proyectiles)
     {
@@ -94,11 +95,14 @@ void actualizarProyectiles(Partida& partida, float deltaTime)
             enemigoImpactado->vidaActual = std::max(0, enemigoImpactado->vidaActual - Proyectil::danio);
             if (enemigoImpactado->vidaActual == 0)
             {
+                jefeDerrotado = enemigoImpactado->tipo == TipoEnemigo::Jefe;
                 partida.enemigos.erase(enemigoImpactado);
                 ++partida.enemigosDerrotados;
             }
 
             proyectil.activo = false;
+            if (jefeDerrotado)
+                break;
             continue;
         }
 
@@ -109,4 +113,5 @@ void actualizarProyectiles(Partida& partida, float deltaTime)
     const auto primerInactivo = std::remove_if(proyectiles.begin(), proyectiles.end(),
         [](const Proyectil& proyectil) { return !proyectil.activo; });
     proyectiles.erase(primerInactivo, proyectiles.end());
+    return jefeDerrotado;
 }

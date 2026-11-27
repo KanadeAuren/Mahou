@@ -55,12 +55,18 @@ void ejecutarJuego()
             const Vector2 cursor = convertirCursorAlMundo(ventana, presentacion, sf::Mouse::getPosition(ventana));
             jugador.direccionApuntado = obtenerApuntado(jugador, cursor);
             actualizarEnemigos(partida, deltaTime);
-            actualizarProyectiles(partida, deltaTime);
-            actualizarDanioContacto(partida, deltaTime);
-            if (jugador.vidaActual == 0)
-                partida.resultado = ResultadoPartida::Derrota;
+            if (actualizarProyectiles(partida, deltaTime))
+            {
+                partida.resultado = ResultadoPartida::Victoria;
+            }
             else
-                actualizarGeneracion(partida, deltaTime, generador);
+            {
+                actualizarDanioContacto(partida, deltaTime);
+                if (jugador.vidaActual == 0)
+                    partida.resultado = ResultadoPartida::Derrota;
+                else
+                    actualizarGeneracion(partida, deltaTime, generador);
+            }
         }
 
         dibujarPartida(ventana, partida, presentacion);
