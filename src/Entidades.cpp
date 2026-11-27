@@ -16,9 +16,9 @@ void actualizarJugador(Partida& partida, Vector2 direccion, float deltaTime)
     const Vector2 desplazamiento = escalarVector(velocidad, deltaTime);
     jugador.posicion = sumarVectores(jugador.posicion, desplazamiento);
     jugador.posicion.x = std::clamp(jugador.posicion.x, jugador.radio,
-                                   partida.tamanoEscena.x - jugador.radio);
+                                   partida.tamanoEscenario.x - jugador.radio);
     jugador.posicion.y = std::clamp(jugador.posicion.y, jugador.radio,
-                                   partida.tamanoEscena.y - jugador.radio);
+                                   partida.tamanoEscenario.y - jugador.radio);
 }
 
 void actualizarEnemigos(Partida& partida, float deltaTime)
@@ -61,12 +61,12 @@ bool generarEnemigo(Partida& partida, TipoEnemigo tipo, std::mt19937& generador)
 {
     Enemigo enemigo = crearEnemigo(tipo, {});
     const float radio = enemigo.radio;
-    if (partida.tamanoEscena.x < 2.f * radio ||
-        partida.tamanoEscena.y < 2.f * radio)
+    if (partida.tamanoEscenario.x < 2.f * radio ||
+        partida.tamanoEscenario.y < 2.f * radio)
         return false;
 
-    std::uniform_real_distribution<float> elegirX(radio, partida.tamanoEscena.x - radio);
-    std::uniform_real_distribution<float> elegirY(radio, partida.tamanoEscena.y - radio);
+    std::uniform_real_distribution<float> elegirX(radio, partida.tamanoEscenario.x - radio);
+    std::uniform_real_distribution<float> elegirY(radio, partida.tamanoEscenario.y - radio);
     const float distanciaMinima = Partida::distanciaMinimaGeneracion + radio;
 
     for (int intento = 0; intento < Partida::maxIntentosGeneracion; ++intento)

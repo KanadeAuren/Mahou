@@ -52,11 +52,11 @@ struct AtributosEnemigo
 struct Enemigo
 {
     static constexpr std::array<AtributosEnemigo, 5> atributosPorTipo{{
-        { 90, 300.f, 20, 35.f}, // Basico
-        { 60, 450.f, 15, 25.f}, // Rapido
-        {180, 180.f, 25, 45.f}, // Tanque
-        {40, 220.f, 30, 55.f}, // Minijefe
-        {600, 200.f, 40, 70.f}  // Jefe
+        { 90, 300.f, 20, 35.f},  // Basico
+        { 60, 450.f, 15, 25.f},  // Rapido
+        {180, 180.f, 25, 45.f},  // Tanque
+        {40, 220.f, 30, 55.f},   // Minijefe
+        {600, 200.f, 40, 70.f}   // Jefe
     }};
 
     TipoEnemigo tipo;
@@ -92,7 +92,7 @@ struct PlanificarOleada
 struct Partida
 {
     static constexpr float intervaloGeneracion = 0.5;
-    static constexpr float distanciaMinimaGeneracion = 150.f;
+    static constexpr float distanciaMinimaGeneracion = 600.f;
     static constexpr int maxIntentosGeneracion = 30;
     static constexpr std::size_t maxEnemigos = 10;
 
@@ -104,7 +104,7 @@ struct Partida
         {50.f, {{{TipoEnemigo::Jefe, 1}}}}
     }};
 
-    Vector2 tamanoEscena;
+    Vector2 tamanoEscenario;
     Jugador jugador;
     std::vector<Enemigo> enemigos;
     std::vector<Proyectil> proyectiles;

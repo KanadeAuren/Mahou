@@ -70,7 +70,7 @@ void actualizarProyectiles(Partida& partida, float deltaTime)
             continue;
 
         proyectil.tiempoRestante = std::max(0.f, proyectil.tiempoRestante - deltaTime);
-        if (proyectil.tiempoRestante == 0.f || tocaPared(proyectil.posicion, partida.tamanoEscena))
+        if (proyectil.tiempoRestante == 0.f || tocaPared(proyectil.posicion, partida.tamanoEscenario))
         {
             proyectil.activo = false;
             continue;
@@ -103,7 +103,7 @@ void actualizarProyectiles(Partida& partida, float deltaTime)
         }
 
         proyectil.posicion = sumarVectores(proyectil.posicion, tramo);
-        proyectil.activo = !tocaPared(proyectil.posicion, partida.tamanoEscena);
+        proyectil.activo = !tocaPared(proyectil.posicion, partida.tamanoEscenario);
     }
 
     const auto primerInactivo = std::remove_if(proyectiles.begin(), proyectiles.end(),

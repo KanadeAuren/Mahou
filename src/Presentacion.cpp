@@ -3,6 +3,7 @@
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Text.hpp>
+#include <algorithm>
 #include <string>
 
 namespace
@@ -63,20 +64,26 @@ void dibujarDerrota(sf::RenderWindow& ventana, const sf::Font& fuente)
 }
 }
 
-Vector2 obtenerTamanoEscena(const sf::RenderWindow& ventana)
+void actualizarCamara(Presentacion& presentacion, const Partida& partida)
 {
-    const auto tamano = ventana.getDefaultView().getSize();
-    return {tamano.x, tamano.y};
+    const sf::Vector2f mitadVista = presentacion.camara.getSize() / 2.f;
+    const Vector2 posicion = partida.jugador.posicion;
+    presentacion.camara.setCenter({
+        std::clamp(posicion.x, mitadVista.x, partida.tamanoEscenario.x - mitadVista.x),
+        std::clamp(posicion.y, mitadVista.y, partida.tamanoEscenario.y - mitadVista.y)
+    });
 }
 
-Vector2 convertirCursorAlMundo(const sf::RenderWindow& ventana, sf::Vector2i cursorPixel)
+Vector2 convertirCursorAlMundo(const sf::RenderWindow& ventana, const Presentacion& presentacion,
+                              sf::Vector2i cursorPixel)
 {
-    const auto cursor = ventana.mapPixelToCoords(cursorPixel);
+    const auto cursor = ventana.mapPixelToCoords(cursorPixel, presentacion.camara);
     return {cursor.x, cursor.y};
 }
 
-Presentacion prepararPresentacion(const Jugador& jugador)
+Presentacion prepararPresentacion(const sf::RenderWindow& ventana, const Partida& partida)
 {
+    const Jugador& jugador = partida.jugador;
     constexpr float radioGeneracion = Partida::distanciaMinimaGeneracion;
     const float radioIndicador = jugador.radio * 0.3f;
     Presentacion presentacion{
@@ -85,7 +92,8 @@ Presentacion prepararPresentacion(const Jugador& jugador)
         sf::CircleShape(jugador.radio),
         sf::CircleShape(radioIndicador),
         sf::CircleShape(Proyectil::radioVisual),
-        sf::Font("assets/fonts/Roboto.ttf")
+        sf::Font("assets/fonts/Roboto.ttf"),
+        ventana.getDefaultView()
     };
 
     presentacion.perimetroGeneracion.setOrigin({radioGeneracion, radioGeneracion});
@@ -97,7 +105,18 @@ Presentacion prepararPresentacion(const Jugador& jugador)
     presentacion.indicador.setOrigin({radioIndicador, radioIndicador});
     presentacion.dibujoProyectil.setOrigin({Proyectil::radioVisual, Proyectil::radioVisual});
     presentacion.dibujoProyectil.setFillColor(sf::Color::Yellow);
-    return presentacion;
+
+    
+    const sf::Vector2f tamanoVista = presentacion.camara.getSize();
+    const float zoomDeseado = 1.8f;
+    const float zoomMaximo = std::min(
+    partida.tamanoEscenario.x / tamanoVista.x,
+    partida.tamanoEscenario.y / tamanoVista.y
+    );
+
+presentacion.camara.zoom(std::min(zoomDeseado, zoomMaximo));
+actualizarCamara(presentacion, partida);
+return presentacion;
 }
 
 void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion)
@@ -113,6 +132,13 @@ void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentac
     const Vector2 posicionIndicador = sumarVectores(jugador.posicion, desplazamientoIndicador);
     presentacion.indicador.setPosition(aVectorSFML(posicionIndicador));
     ventana.clear(sf::Color(25, 20, 35));
+    ventana.setView(presentacion.camara);
+
+    sf::RectangleShape borde(aVectorSFML(partida.tamanoEscenario));
+    borde.setFillColor(sf::Color::Transparent);
+    borde.setOutlineColor(sf::Color(145, 130, 170));
+    borde.setOutlineThickness(-4.f);
+    ventana.draw(borde);
     presentacion.perimetroGeneracion.setPosition(aVectorSFML(jugador.posicion));
     ventana.draw(presentacion.perimetroGeneracion);
 
@@ -132,6 +158,7 @@ void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentac
         presentacion.dibujoProyectil.setPosition(aVectorSFML(proyectil.posicion));
         ventana.draw(presentacion.dibujoProyectil);
     }
+    ventana.setView(ventana.getDefaultView());
     if (partida.resultado == ResultadoPartida::Derrota)
         dibujarDerrota(ventana, presentacion.fuente);
 
