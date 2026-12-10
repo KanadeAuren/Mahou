@@ -17,6 +17,12 @@ namespace
 {
 constexpr char rutaHistorial[] = "historial.dat";
 
+void cambiarPausa(bool& enPausa, bool nuevoEstado, sf::Clock& relojFotograma)
+{
+    enPausa = nuevoEstado;
+    relojFotograma.restart();
+}
+
 void reiniciarPartida(Partida& partida)
 {
     const Vector2 tamanoEscenario = partida.tamanoEscenario;
@@ -65,8 +71,7 @@ void ejecutarJuego()
             if (pantalla == Pantalla::Partida && ventana.hasFocus() &&
                 teclaLiberada && teclaLiberada->code == sf::Keyboard::Key::Escape)
             {
-                enPausa = !enPausa;
-                relojFotograma.restart();
+                cambiarPausa(enPausa, !enPausa, relojFotograma);
                 continue;
             }
 
@@ -117,8 +122,7 @@ void ejecutarJuego()
                     switch (seleccionarOpcionPausa(ventana, clic->position))
                     {
                         case OpcionPausa::Reanudar:
-                            enPausa = false;
-                            relojFotograma.restart();
+                            cambiarPausa(enPausa, false, relojFotograma);
                             break;
                         case OpcionPausa::Ajustes:
                             pantalla = Pantalla::Ajustes;
@@ -126,8 +130,7 @@ void ejecutarJuego()
                         case OpcionPausa::Reiniciar:
                             reiniciarPartida(partida);
                             actualizarCamara(presentacion, partida);
-                            enPausa = false;
-                            relojFotograma.restart();
+                            cambiarPausa(enPausa, false, relojFotograma);
                             break;
                         case OpcionPausa::Menu:
                             enPausa = false;

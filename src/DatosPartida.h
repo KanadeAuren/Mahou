@@ -70,19 +70,12 @@ struct Enemigo
 
 enum class Pantalla
 {
-    Menu,
-    Partida,
-    Resultados,
-    Ajustes,
-    MejoresPartidas,
-    EstadisticasPorJugador
+    Menu, Partida, Resultados, Ajustes, MejoresPartidas, EstadisticasPorJugador
 };
 
 enum class ResultadoPartida
 {
-    EnCurso,
-    Victoria,
-    Derrota
+    EnCurso, Victoria, Derrota
 };
 
 struct GrupoOleada
@@ -125,4 +118,10 @@ struct Partida
     std::array<GruposOleada, planOleadas.size()> aparicionesPendientes{};
     float tiempoHastaGeneracion = intervaloGeneracion;
     ResultadoPartida resultado = ResultadoPartida::EnCurso;
+};
+
+struct Configuracion
+{
+    int volumenMusica = 70;
+    int volumenEfectos = 70;
 };

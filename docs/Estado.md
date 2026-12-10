@@ -20,10 +20,16 @@ Las versiones, rutas y comandos están en [Configuracion.md](configuracion.md).
 
 ## Estado actual del Avance 1
 
-- La partida arranca directamente desde `ejecutarJuego()`. El jugador se mueve con WASD dentro de la escena, apunta con el ratón y dispara un proyectil por cada clic izquierdo. Al perder el foco se detiene la simulación hasta recuperarlo.
-- La partida activa cinco oleadas en los segundos 0, 15, 30, 40 y 50. La generación atiende las primeras apariciones pendientes cada 0,5 segundos, con hasta 30 intentos por turno y el límite actual de 2 enemigos simultáneos. Los enemigos persiguen al jugador y se retiran al agotar su vida.
-- Los proyectiles causan 20 de daño al primer enemigo alcanzado y se retiran al impactar, tocar un borde o expirar a los 1,5 segundos. El jugador empieza con 100 puntos de vida. Cada golpe por contacto resta 20 y, si sobrevive, activa 1 segundo de invulnerabilidad.
-- La interfaz muestra la vida, el tiempo de simulación, la última oleada iniciada y los enemigos derrotados. Al llegar a cero, la simulación se congela y aparece «DERROTA» sobre la escena. La ventana sigue atendiendo el cierre.
+- El juego abre el menú principal. Iniciar partida reinicia la sesión. Ajustes muestra su título y un botón para volver. Mejores partidas lista el historial por tiempo y Estadísticas por jugador consulta un nombre. El jugador se mueve con WASD dentro de la escena, apunta con el ratón y dispara un proyectil por cada clic izquierdo. Al perder el foco se detiene la simulación hasta recuperarlo. Esc alterna la pausa. El panel permite reanudar, abrir Configuración, reiniciar o salir al menú.
+- La partida activa cinco oleadas en los segundos 0, 10, 30, 40 y 50. La generación atiende las primeras apariciones pendientes cada 0,5 segundos, con hasta 30 intentos por turno y el límite actual de 10 enemigos simultáneos. Los enemigos persiguen al jugador y se retiran al agotar su vida.
+- Los proyectiles causan 20 de daño al primer enemigo alcanzado y se retiran al impactar, tocar un borde o expirar a los 1,5 segundos. El jugador empieza con 100 puntos de vida. Un golpe por contacto del enemigo básico resta 20 y, si sobrevive, activa 1 segundo de invulnerabilidad.
+- La interfaz muestra la vida, el tiempo de simulación, la última oleada iniciada y los enemigos derrotados. La simulación se congela al llegar a cero de vida o derrotar al jefe. Sobre la escena aparece «DERROTA» o «VICTORIA», con el formulario de registro y un botón para volver al menú. La ventana sigue atendiendo el cierre.
+
+El menú compiló y enlazó con CMake y Ninja. En ejecución se abrieron los tres paneles, se regresó al menú desde cada uno y se inició una partida con el reloj y las bajas en cero. El regreso desde Resultados quedó pendiente de verificación en ejecución.
+
+La pausa compiló y enlazó. En ejecución se observó el panel, la alternancia con Esc, el reinicio con vida completa y tiempo en cero, y el regreso al menú principal. La automatización perdió el foco durante las pruebas de Configuración y reanudación por botón, que quedan pendientes de comprobar visualmente.
+
+El botón Salir del juego del menú principal cierra la ventana y termina el proceso. Al salir de `ejecutarJuego()`, C++ libera los recursos locales. El juego compiló y una prueba en Windows confirmó que el botón cerró el proceso con código 0.
 
 ## Módulos actuales
 
@@ -57,15 +63,15 @@ El 20 de noviembre de 2026, `cmake --build build --parallel 4` regeneró la conf
 
 ## Próximo paso
 
-- Ajustar los tiempos, las cantidades y los atributos tras probar las oleadas en partida. Quedan pendientes la victoria al derrotar al jefe y la pantalla de resultados con reinicio.
-- Implementar los menús, la pausa con Esc y el módulo Historial para leer y guardar partidas terminadas en binario y calcular las mejores partidas y las estadísticas por jugador desde el menú principal. Los prototipos, algoritmos y pruebas de referencia están en [Diseno.md](Diseno.md).
-- Quedan pendientes la cámara de seguimiento, las animaciones, la música, los efectos y la persistencia de las preferencias de audio.
+- Ajustar los tiempos, las cantidades y los atributos tras probar las oleadas en partida. Queda pendiente la pantalla de resultados con reinicio.
+- Implementar los controles de Ajustes. Los prototipos, algoritmos y pruebas de referencia están en [Diseno.md](Diseno.md).
+- Quedan pendientes las animaciones, la música, los efectos y la persistencia de las preferencias de audio.
 
 ## Corte para el Avance 1
 
 El 23 de noviembre de 2026 se comprobó que la compilación de CMake y Ninja estaba al día. Se volvió a compilar y ejecutar, sin SFML, una prueba de operaciones vectoriales, movimiento, persecución, impacto y daño por contacto. La prueba compara el daño con la vida máxima configurada, que ahora es 200.
 
-El prototipo permite demostrar movimiento, apuntado, disparo, generación y persecución de enemigos, daño, invulnerabilidad y derrota. El modelo, las entidades y el combate usan tipos propios de C++. El controlador todavía usa SFML para la ventana, los eventos y el reloj. En ese corte, la generación era periódica. Las oleadas programadas se incorporaron después. La victoria, el historial binario, las mejores partidas y las estadísticas siguen pendientes.
+El prototipo permite demostrar movimiento, apuntado, disparo, generación y persecución de enemigos, daño, invulnerabilidad y derrota. El modelo, las entidades y el combate usan tipos propios de C++. El controlador todavía usa SFML para la ventana, los eventos y el reloj. En ese corte, la generación era periódica. Las oleadas programadas se incorporaron después. La victoria se incorporó después. El guardado binario se incorporó después. Las consultas del historial se incorporaron después.
 
 El diseño revisado incorpora las observaciones sobre el perfil. El archivo `Perfil_Academico.docx` conserva la versión enviada originalmente. [Diseño revisado](diseno.md) · [Observaciones del docente](OBSERVACIONES_Perfil_Ruiz.docx)
 
@@ -79,15 +85,37 @@ Mientras se preparan los sprites, los enemigos se dibujan como círculos. Presen
 
 ## Oleadas
 
-El plan está en `Partida::planOleadas`. `actualizarOleadas()` avanza el reloj y activa filas una sola vez. `actualizarGeneracion()` recorre las cantidades pendientes y descuenta una aparición cuando logra colocar al enemigo.
+El plan está en `Partida::planOleadas`. `actualizarOleadas()` avanza el reloj y activa filas una sola vez. `actualizarGeneracion()` recorre los grupos pendientes de izquierda a derecha y descuenta una aparición cuando logra colocar al enemigo. Cada fila admite hasta seis grupos y puede repetir tipos. La primera oleada programa 4 básicos, 3 tanques, 2 rápidos, 3 tanques y 5 rápidos, en ese orden. Cada enemigo debe quedar completamente fuera del círculo de 600 unidades de radio alrededor del jugador. Su centro puede quedar a un máximo de 2400 unidades del jugador.
 
 El juego compiló y enlazó en Windows con CMake y Ninja. Una prueba aislada en C++17 comprobó la activación de las cinco oleadas, el orden de aparición, la conservación de pendientes con cupo lleno o sin posiciones válidas y la aparición única del minijefe y el jefe. Una captura en ejecución confirmó la aparición de enemigos básicos en la primera oleada. El recorrido completo en pantalla queda pendiente.
+
+El cambio a grupos ordenados compiló y enlazó. Una prueba aislada verificó la secuencia tanque, rápido, tanque; la prioridad de la primera oleada y los reintentos cuando se llena el cupo o no hay posición válida.
+
+La compilación y una prueba aislada comprobaron el límite de aparición. La prueba verificó 300 apariciones de básicos y jefes desde el centro y dos esquinas, y que el grupo queda pendiente si el enemigo no cabe en el mapa.
+
+## Mapa y cámara
+
+El mapa provisional mide 26 400 × 14 000 unidades (`Partida::tamanoEscenario`). La cámara aplica un factor de zoom de 1,8 y muestra 3564 × 1944 unidades. El jugador empieza en el centro. Presentación limita la cámara a los bordes del mapa, dibuja un contorno interior y usa la vista de la ventana para los indicadores y el mensaje de derrota. El cursor se convierte mediante la vista del mundo.
+
+Ninja confirmó que la compilación actual estaba al día. En una comprobación visual anterior, una captura confirmó el dibujo de los indicadores y un disparo desde la posición inicial. El desplazamiento hasta la esquina y el apuntado con la cámara desplazada quedan pendientes de comprobación visual.
+
+## Victoria
+
+Combate devuelve a Control una señal al retirar al jefe. Control fija `Victoria` antes del daño por contacto. La escena y los indicadores quedan congelados y Presentación muestra el resultado.
+
+El juego compiló y enlazó. Una prueba aislada verificó las bajas del minijefe y del jefe y que solo el golpe letal al jefe activa la señal de victoria. Una escena de prueba mostró «VICTORIA» con los indicadores finales. Queda pendiente comprobar el final durante una partida completa.
+
+## Registro binario
+
+Tras ganar o perder, el juego pide un nombre de hasta 31 caracteres ASCII imprimibles. Enter confirma e intenta añadir un registro a `historial.dat` en el directorio de trabajo. La pantalla indica si se guardó. El registro contiene nombre, resultado, tiempo, oleada y enemigos derrotados. Mejores partidas lee el archivo, ordena por tiempo mediante inserción estable y muestra siete partidas por página. Estadísticas solicita el nombre exacto y muestra la cantidad de partidas, el porcentaje de victorias y el tiempo promedio. Una prueba aislada pasó los casos de empate, estadísticas, archivo ausente y registro truncado. En Windows se verificaron los dos paneles con un archivo de ocho partidas, incluida la segunda página y una consulta de 2 partidas, 50 % de victorias y 70 segundos de promedio.
+
+El juego compiló y enlazó. Una prueba aislada reabrió el archivo en binario y comprobó que dos registros se anexan y que sus campos se conservan. En una ejecución del juego se confirmó que la interfaz de derrota produjo un único registro binario válido en una carpeta de prueba. La captura del nombre previsto por la automatización quedó sin confirmar.
 
 ## Contadores de partida
 
 `Partida` mantiene el reloj de simulación, la última oleada iniciada y el contador de enemigos derrotados. Combate suma una baja cuando retira a un enemigo cuya vida llegó a cero. Presentación lee los tres datos para dibujar los indicadores.
 
-El juego compiló y enlazó con CMake y Ninja en Windows. Una prueba aislada verificó el arranque en cero, la activación de la segunda oleada a los 15 segundos y que un impacto letal incrementa el contador una sola vez. En pantalla se revisaron los indicadores al inicio de la primera oleada.
+El juego compiló y enlazó con CMake y Ninja en Windows. Una prueba aislada verificó el arranque en cero, la activación de la segunda oleada a los 15 segundos en el plan de entonces y que un impacto letal incrementa el contador una sola vez. En pantalla se revisaron los indicadores al inicio de la primera oleada.
 
 ## Vectores del modelo
 
@@ -103,6 +131,8 @@ Presentación carga Roboto una vez al iniciar y la usa para el contador de vida 
 
 ## Disparo básico y duración
 
+- La colisión por contacto se comprueba en `colisionanCirculos()`. El juego compiló y una prueba aislada verificó círculos separados, superpuestos y tangentes, además del daño tras expirar la invulnerabilidad.
+
 - El clic izquierdo lanza un proyectil que conserva la velocidad y la dirección del disparo. Al agotarse su tiempo de vida, se marca inactivo y se retira antes del dibujo.
 - El proyectil viaja a 1800 unidades por segundo, dura 1,5 segundos y tiene un radio de colisión de 8 unidades. Si su hitbox toca o rebasa un borde de la escena, el proyectil se desactiva y se retira antes de dibujarlo.
 - En Windows 11 se compiló y enlazó con CMake. Una prueba aislada comprobó el contacto con los cuatro bordes, la retirada de un proyectil que nace solapado con una pared y la expiración dentro de la escena. Queda pendiente la comprobación visual.
@@ -114,7 +144,7 @@ Presentación carga Roboto una vez al iniciar y la usa para el contador de vida 
 - En Windows 11 se compiló y enlazó el cambio. Una prueba aislada verificó el disparo que pasa de largo, el contacto entre fotogramas, la secuencia de vida 50 → 30 → 10 → 0 y que el enemigo derrotado deja de consumir proyectiles. Queda pendiente comprobarlo en pantalla.
 - La versión de cuatro enemigos compiló y enlazó. Una prueba aislada verificó el contacto tangente con el jugador, la exclusión de enemigos derrotados y que cada disparo daña al primer enemigo vivo que cruza.
 - Los enemigos se almacenan en un `std::vector<Enemigo>`. Al llegar a cero de vida, el enemigo se destruye como elemento del vector y su espacio queda disponible para reutilizarse. La compilación y una prueba aislada confirmaron que se reduce el tamaño del vector y un segundo disparo del mismo fotograma puede alcanzar al enemigo siguiente.
-- La escena empieza vacía y cada 2 segundos intenta generar un enemigo en una posición aleatoria. Su círculo debe quedar dentro de la escena y fuera de la zona de 350 unidades del jugador. Un turno con 30 intentos fallidos vuelve a esperar 2 segundos. La compilación y una prueba aislada verificaron los tiempos, el máximo de intentos y los límites de aparición.
+- Antes de incorporar las oleadas, la escena empezaba vacía y cada 2 segundos intentaba generar un enemigo en una posición aleatoria. Su círculo debe quedar dentro de la escena y fuera de la zona de 350 unidades del jugador. Un turno con 30 intentos fallidos vuelve a esperar 2 segundos. La compilación y una prueba aislada verificaron los tiempos, el máximo de intentos y los límites de aparición.
 - Un contorno rojo muestra la zona de generación alrededor del jugador. El máximo provisional es de 10 enemigos simultáneos. Una prueba aislada verificó que se omiten las apariciones al llegar al máximo y se reanudan en el siguiente turno con espacio. El cambio compiló y enlazó.
 - Los enemigos persiguen al jugador a una rapidez provisional de 300 unidades por segundo. El movimiento usa `deltaTime` y se detiene si alcanzan su posición. La compilación y una prueba aislada verificaron la rapidez en diagonal, el cambio de dirección y el contacto sin rebasar al jugador. Queda pendiente comprobar la persecución en pantalla.
 - En Windows 11 se compiló y enlazó con CMake. Una prueba aislada de la actualización comprobó el avance mientras el proyectil está activo y la retirada al vencer, al sobrepasar la duración o al estar ya inactivo. La desaparición en pantalla queda pendiente de comprobación visual.

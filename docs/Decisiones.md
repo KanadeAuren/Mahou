@@ -99,6 +99,12 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 
 **Decisión:** representar el estado con tipos de C++ y confinar SFML a entrada, presentación y audio. La lógica, el historial y los cálculos deben quedar listos en la semana 3. Los recursos multimedia se incorporan después.
 
+## D-010 — Resolver la victoria antes del daño por contacto
+
+**Estado:** vigente.
+
+**Decisión:** cuando un proyectil derrota al jefe, Control fija la victoria y cierra la actualización antes de aplicar daño por contacto o generar otro enemigo.
+
 ## Cuestiones todavía abiertas
 
-Las cuestiones pendientes de diseño se consultan en `Diseno.md`. Entre ellas están la modalidad del disparo, los parámetros de balance, la programación de apariciones y la prioridad de resultado ante la muerte simultánea del jugador y el jefe final. Este registro no las da por resueltas.
+Las cuestiones pendientes de diseño se consultan en `Diseno.md`. Entre ellas están la modalidad del disparo, los parámetros de balance y el ajuste de la programación de apariciones. Este registro no las da por resueltas.
