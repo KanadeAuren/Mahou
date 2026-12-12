@@ -1,24 +1,19 @@
 # Mahou — Diseño de la versión académica
 
-Este documento describe la versión académica de Mahou tras la revisión del perfil. Recoge las correcciones solicitadas para la entrega conjunta del perfil corregido y el Avance 1. [Observaciones del perfil](OBSERVACIONES_Perfil_Ruiz.docx)
-
-Fuera de esta versión: selección de clases, ataques cargados, habilidades especiales, experiencia, subidas de nivel, dinero, cofres, compras, pasivos y amuletos.
-
-Mahou — Diseño de la versión académica
-Fecha de redacción: 19 de noviembre de 2026.
+Este documento desarrolla el alcance y el comportamiento previstos en el perfil corregido aprobado por el director. [Perfil académico corregido](Perfil_Academico_Corregido.docx)
 
 ## 1. Propósito y alcance vigente
 
-El perfil académico originalmente enviado se conserva como referencia. Las observaciones de la revisión 1 se incorporan en este diseño. [Perfil original](Perfil_Academico.docx)
+El perfil originalmente enviado se conserva como antecedente. [Perfil original](Perfil_Academico.docx)
 
 El contenido describe el comportamiento previsto, no el estado de implementación. El funcionamiento comprobado, los errores y la siguiente tarea se registrarán en Estado.md; el entorno y los comandos de compilación y ejecución corresponden a Configuracion.md.
 
-Las ampliaciones se documentarán por separado en Diseno_Ampliado.md. No deben incorporarse a una tarea de implementación salvo que esta las incluya expresamente. El perfil ampliado y los documentos históricos no sustituyen este alcance.
+Las ampliaciones se incorporan cuando la tarea las solicita expresamente. [Diseño ampliado](Referencias/Diseno_Ampliado.md)
 
 ## Incluido
 
 - Un jugador, una hechicera controlable y un mapa con límites.
-- Movimiento mediante teclado y apuntado mediante ratón.
+- Movimiento mediante teclado, apuntado mediante ratón y cámara de seguimiento limitada al mapa.
 - Ataque mágico básico con proyectiles e intervalo entre disparos.
 - Enemigos básicos, rápidos, tanques, minijefes y un jefe final.
 - Apariciones progresivas, persecución, colisiones y daño.
@@ -39,7 +34,7 @@ No se añadirán estructuras o campos para estas funciones excluidas únicamente
 
 Mahou debe representar el estado de una sesión y actualizarlo a partir de las acciones del jugador y el tiempo de simulación. El programa debe determinar cuándo dos entidades entran en contacto, aplicar daño según las reglas de combate y aumentar la dificultad mediante una secuencia de oleadas. Al finalizar una sesión, debe conservar el desempeño obtenido para que el jugador pueda consultar y comparar partidas entre ejecuciones.
 
-El menú principal ofrece **Jugar**, **Mejores partidas**, **Estadísticas**, **Ajustes de música**, **Ajustes de efectos** y **Salir**. Al iniciar una sesión se solicita el nombre del jugador. Las mejores partidas se ordenan por tiempo de supervivencia y las estadísticas se calculan para el nombre consultado.
+Los requerimientos funcionales describen cinco opciones en el menú principal: **Iniciar partida**, **Ajustes**, **Mejores partidas**, **Estadísticas por jugador** y **Salir del juego**. Ajustes permite modificar los dos volúmenes por separado. Tras una victoria o derrota, Resultados solicita el nombre y registra la partida al confirmar. Las mejores partidas se ordenan por tiempo de supervivencia y las estadísticas se calculan para el nombre consultado.
 Mahou es un videojuego individual de acción y supervivencia en dos dimensiones, con vista superior y ambientación fantástica. El jugador controla una hechicera que se desplaza por un mapa, apunta con el cursor y dispara contra enemigos que la persiguen.
 
 El objetivo es mantenerse con vida hasta enfrentar y derrotar al jefe final. La partida termina con victoria al derrotarlo o con derrota cuando la vida de la hechicera llega a cero. Eliminar enemigos comunes o minijefes no otorga experiencia, dinero ni objetos en esta versión.
@@ -66,7 +61,7 @@ La entrada de ataque solo se procesa cuando la partida está en curso y sin paus
 4. Los enemigos aparecen según una programación temporal. Los minijefes y el jefe final tienen controles que evitan repetir una aparición ya realizada.
 5. La pausa detiene la simulación hasta que se reanude.
 6. Al cumplirse una condición de finalización, se detiene la simulación y se muestran los resultados.
-7. Desde resultados se puede reiniciar o volver al menú. Reiniciar crea una sesión nueva y conserva los recursos cargados y las preferencias de audio.
+7. Desde Resultados se puede confirmar el registro y volver al menú. Desde el menú se inicia otra partida y desde Pausa se puede reiniciar. Ambas acciones restablecen la sesión y conservan los recursos cargados y las preferencias de audio.
 
 ## 5. Reglas de movimiento y combate
 
@@ -84,7 +79,7 @@ La posición del cursor se convierte de coordenadas de ventana a coordenadas del
 
 Si esa diferencia es cero, no se normaliza: se conserva la última dirección válida. Al iniciar una partida deberá establecerse una dirección válida predeterminada.
 
-Cuando existe una solicitud de ataque y `tiempoEnfriamiento` ha llegado a cero, se crea un proyectil y se reinicia el temporizador con `intervaloAtaque`. Mientras el temporizador sea positivo no se permite otro disparo. Su reducción depende de `deltaTime` y se limita a un mínimo de cero.
+El intervalo entre disparos forma parte del requisito funcional 5. Combate debe actualizar el temporizador con `deltaTime` y permitir un disparo cuando llegue a cero. La duración del intervalo y su implementación están pendientes.
 
 Cada proyectil almacena su posición, velocidad, daño, duración restante, radio de colisión y estado de actividad. Se desplaza según su velocidad y `deltaTime`, y se desactiva al agotar su duración o impactar contra un enemigo. Un proyectil básico causa daño a un solo enemigo y se consume al impactar.
 
@@ -97,13 +92,7 @@ Las colisiones de combate se aproximan mediante círculos. Dos entidades están 
 
 Esta comprobación permite evitar el cálculo de una raíz cuadrada. Solo se procesan entidades activas.
 
-Como regla inicial de implementación, el daño recibido se calcula mediante:
-
-`danoNeto = max(0, danoBase - defensaObjetivo)`
-
-Los enemigos del modelo académico no tienen defensa, por lo que reciben el daño del proyectil sin reducción. Para el jugador se utiliza su campo `defensa`. La salud se limita a un mínimo de cero.
-
-La fórmula anterior concreta la reducción por defensa para esta primera versión y puede revisarse expresamente durante el balance. No hay golpes críticos, estados alterados, empuje ni daño entre enemigos en esta primera version.
+El enemigo alcanzado pierde el daño del proyectil. En un contacto válido, la hechicera pierde el daño de contacto del enemigo. La vida se limita a un mínimo de cero.
 
 Cuando un enemigo llega a cero de vida, se desactiva y deja de moverse o causar daño. Si es el jefe final, se registra la condición de victoria. Las entidades inactivas se eliminan de las colecciones en una fase segura, sin invalidar los recorridos que resuelven impactos.
 
@@ -133,13 +122,13 @@ Control resuelve los impactos de proyectiles antes del contacto. Si un impacto d
 
 El comportamiento base es la persecución hacia la posición del jugador. Se normaliza la dirección de persecución únicamente cuando la distancia es distinta de cero. Los atributos concretos se ajustarán mediante pruebas.
 
-El arreglo fijo `Partida::planOleadas` contiene la secuencia provisional. Cada fila indica un instante absoluto de simulación y hasta seis grupos `{tipo, cantidad}`. Los grupos se procesan de izquierda a derecha y las posiciones vacías quedan con cantidad cero. Un tipo puede repetirse en varios grupos.
+El arreglo fijo `Partida::planOleadas` contiene la secuencia de apariciones. Cada fila indica un instante absoluto de simulación y hasta seis grupos `{tipo, cantidad}`. Los grupos se procesan de izquierda a derecha y las posiciones vacías quedan con cantidad cero. Un tipo puede repetirse en varios grupos. La tabla recoge los valores provisionales del Anexo A del perfil. [Plan cargado por el prototipo](Estado.md#revisión-del-10-de-diciembre-de-2026)
 
-El modelo declara el arreglo fijo `Enemigo::atributosPorTipo` con una fila de vida inicial, rapidez, daño de contacto y radio por cada `TipoEnemigo`. `crearEnemigo()` consulta esa fila al crear una instancia. Los valores se podrán ajustar durante el balance.
+El modelo declara el arreglo fijo `Enemigo::atributosPorTipo` con una fila de vida inicial, rapidez, daño de contacto y radio por cada `TipoEnemigo`. `crearEnemigo()` consulta esa fila al crear una instancia. El Anexo A fija valores provisionales, incluidos 300 puntos de vida para el minijefe. [Valores del prototipo](Estado.md#revisión-del-10-de-diciembre-de-2026)
 
 | Oleada | Inicio | Grupos en orden de aparición |
 | --- | --- | --- |
-| 1 | 0 s | 4 básicos → 3 tanques → 2 rápidos → 3 tanques → 5 rápidos |
+| 1 | 0 s | 4 básicos → 3 tanques → 2 rápidos |
 | 2 | 10 s | 4 básicos, 3 rápidos |
 | 3 | 30 s | 2 básicos, 2 rápidos, 2 tanques |
 | 4 | 40 s | 1 minijefe |
@@ -181,30 +170,33 @@ El modelo y la lógica se podrán compilar y probar sin SFML. Posición, direcci
 | Módulo | Responsabilidad |
 | --- | --- |
 | Control del juego | Gestionar el ciclo principal, las pantallas, la pausa, el inicio y el reinicio. Solicitar el registro al terminar la partida y coordinar las consultas desde el menú. |
-| Entrada | Interpretar teclado y ratón y obtener movimiento, apuntado y solicitud de ataque. |
+| Entrada | Interpretar teclado y ratón para obtener movimiento, apuntado y solicitud de ataque. Capturar el nombre para registrar o consultar partidas. |
 | Entidades y mapa | Actualizar jugador y enemigos, respetar límites y gestionar apariciones. |
 | Combate | Gestionar disparos, proyectiles, impactos, daño y temporizadores de ataque e invulnerabilidad. |
 | Presentación | Actualizar cámara y animaciones y dibujar escenario, entidades, interfaz y resultados de las consultas del historial. |
 | Recursos y audio | Cargar y conservar recursos, reproducir música y efectos y aplicar los volúmenes. |
 | Configuración | Leer, validar y guardar las preferencias locales de audio. |
-| Historial (`Historial.h` y `Historial.cpp`) | Guardar y leer partidas terminadas en `historial.dat`, ordenar la clasificación por tiempo y calcular estadísticas por jugador con C++ estándar. |
+| Historial (`Historial.h` y `Historial.cpp`) | Construir, guardar y leer los registros de partidas terminadas en `historial.dat`, ordenar la clasificación por tiempo y calcular estadísticas por jugador con C++ estándar. |
 
 
 Cada dato tendrá un responsable de actualización: por ejemplo, los temporizadores de ataque e invulnerabilidad pertenecen a combate y no deben reducirse también en entidades. El dibujo no modifica la salud, las apariciones ni el resultado.
 
 ### Estructuras principales
 
+Las declaraciones de referencia están en el Anexo A. El Anexo D detalla las llamadas entre funciones, incluidas las llamadas previstas para Configuración y Audio. [Perfil aprobado](Perfil_Academico_Corregido.docx) · [Vista modular editable](Mahou_Diagrama_Modular.drawio)
+
 | Estructura o enumeración | Información |
 | --- | --- |
-| `Jugador` | Posición, apuntado, vida, velocidad, defensa, daño, intervalo de ataque, temporizadores y hibtox. |
-| `Enemigo` | Tipo, posición, vida, velocidad, daño de contacto, hitbox y actividad. |
+| `Vector2` | Dos componentes `float` para posiciones, direcciones y velocidades. |
+| `Jugador` | Posición, dirección de apuntado, radio, rapidez, vida máxima y actual, y tiempo de invulnerabilidad. |
+| `TipoEnemigo`, `AtributosEnemigo` y `Enemigo` | Tipos, atributos iniciales por tipo y estado de cada enemigo generado. |
+| `GrupoOleada` y `PlanificarOleada` | Tipo y cantidad de enemigos por grupo, e instante de inicio de cada oleada. |
 | `Proyectil` | Posición, velocidad, daño, duración restante, hitbox y actividad. |
-| `Partida` | Nombre del jugador, jugador, enemigos, proyectiles, tiempo de supervivencia, oleada alcanzada, enemigos derrotados, control de apariciones y resultado. |
+| `Partida` | Escenario, jugador, enemigos, proyectiles, tiempo de supervivencia, oleada alcanzada, enemigos derrotados, control de apariciones y resultado. |
 | `RegistroPartida` | Nombre en un arreglo fijo de caracteres, resultado, tiempo de supervivencia, oleada alcanzada y enemigos derrotados. Se define en Historial. |
 | `EstadisticasJugador` | Cantidad de partidas, porcentaje de victorias y tiempo promedio para el nombre consultado. Se define en Historial. |
-| Estado de navegación | Pantalla actual y bandera `enPausa`, mantenidas por Control. |
-| `Configuracion` | Volumen de música y efectos. |
-| `TipoEnemigo` | Básico, rápido, tanque, minijefe y jefe. |
+| Estado de navegación | Pantalla actual y bandera `enPausa`, mantenidas por Control. `OpcionPausa` representa el botón elegido. |
+| `Configuracion` | Volúmenes enteros de música y efectos entre 0 y 100, ambos con valor predeterminado de 70. |
 | `Pantalla` | Menú, partida, resultados, ajustes, mejores partidas y estadísticas por jugador. |
 | `ResultadoPartida` | En curso, victoria o derrota. |
 
@@ -215,7 +207,7 @@ Las entidades de cantidad variable se almacenan en `std::vector`. Reiniciar rest
 ### Ciclo de actualización previsto
 
 1. Leer eventos de ventana e interfaz y procesar las transiciones solicitadas. Si se abre una consulta desde el menú, Control solicita a Historial la lectura y el cálculo, y entrega los datos a Presentación.
-2. Si hay una partida en curso y sin pausa, obtener las acciones del jugador y avanzar su simulación usando `deltaTime`.
+2. Si hay una partida en curso, sin pausa y con la ventana enfocada, obtener las acciones del jugador y avanzar su simulación usando `deltaTime`.
 3. Actualizar movimiento, apariciones, ataques y colisiones, respetando las dependencias entre operaciones y sin actualizar dos veces un mismo temporizador.
 4. Determinar el resultado. Al pasar de `EnCurso` a `Victoria` o `Derrota`, Control muestra el resultado y solicita el nombre. Al confirmar con Enter, construye un `RegistroPartida` e intenta guardarlo una sola vez.
 5. Actualizar la presentación pertinente y dibujar la pantalla actual.
@@ -257,9 +249,9 @@ El nombre debe dejar espacio para el terminador. Mahou escribe la estructura com
 
 ### Preferencias de audio
 
-El archivo de preferencias guarda `volumenMusica` y `volumenEfectos`, dentro del rango de 0 a 100. Al iniciar, se intenta leer el archivo local. Si está ausente o contiene datos inválidos, se aplican valores predeterminados a los datos afectados.
+El archivo local de preferencias se mantiene separado de `historial.dat`. Contiene `volumenMusica` y `volumenEfectos`, enteros entre 0 y 100 inclusive. Al iniciar se lee el archivo y se usa 70 para cada valor ausente o inválido. Si falta el archivo, ambos volúmenes empiezan en 70.
 
-Los cambios de volumen se aplican a la reproducción. Al salir se conservan las preferencias; también se contempla guardarlas al confirmar cambios. El formato, la ruta, los valores predeterminados y el momento concreto de escritura se definirán al implementar configuración.
+Los cambios de volumen se aplican a la reproducción con `aplicarVolumenes()`. Ajustes se abre desde el menú principal o desde Pausa. Al volver desde Ajustes, se recupera la pantalla de origen y, si se entró desde Pausa, la partida sigue pausada. El formato, la ruta y el momento de escritura se definirán al implementar Configuración.
 
 Un fallo de escritura debe comunicarse sin afirmar que las preferencias se guardaron correctamente. No se serializa `Partida`, ni se escriben directamente en binario estructuras que contengan vectores o recursos de SFML.
 
@@ -270,12 +262,12 @@ El plan académico de pruebas es la referencia de validación. El diseño debe p
 - Una nueva sesión empieza con vida completa, tiempo cero y controles de generación reiniciados.
 - A 200 unidades por segundo, un movimiento recto de 0,5 segundos recorre 100 unidades si no encuentra un límite; la diagonal no aumenta la rapidez.
 - Un ataque de daño 20 deja en 30 la vida de un enemigo que tenía 50 y desactiva el proyectil que impactó.
-- Con defensa 5, un daño de contacto 20 produce inicialmente un daño neto de 15.
+- Mantener el contacto después de un golpe no causa otro daño mientras dura la invulnerabilidad.
 - El cursor mantiene un apuntado correcto con la cámara desplazada.
 - La pausa congela la simulación y permite reanudar sin saltos temporales.
 - Cada aparición especial se produce únicamente las veces programadas.
-- La victoria y la derrota conducen a resultados y permiten reiniciar sin residuos de la sesión anterior.
-- Los volúmenes 30 y 70 se recuperan tras cerrar y abrir; datos inválidos recurren a valores predeterminados.
+- La victoria y la derrota conducen a Resultados y permiten regresar al menú.
+- Los volúmenes 30 y 70 se recuperan tras cerrar y abrir. Un archivo incompleto o fuera de rango aplica 70 solo a los datos inválidos o ausentes. Sin archivo, ambos valores son 70.
 Los números de estos ejemplos son datos de prueba, no estadísticas definitivas del juego.
 
 ## 12. Prototipos de la lógica y procesos
@@ -288,7 +280,7 @@ Los parámetros sin `&` se pasan por valor. Una referencia mutable (`&`) permite
 | --- | --- | --- |
 | Coordinar | `void ejecutarJuego();` | Sin parámetros. `main()` la llama para coordinar eventos, navegación, pausa, actualización y dibujo. |
 | Ingresar | `Vector2 obtenerDireccionMovimiento();` | Sin parámetros. Devuelve la dirección normalizada obtenida de WASD. |
-| Ingresar | `Vector2 convertirCursorAlMundo(const sf::RenderWindow& ventana, const Presentacion& presentacion, sf::Vector2i cursorPixel);` | Ventana y presentación por referencia constante, píxel por valor. Convierte el cursor usando la cámara del mundo. |
+| Calcular | `Vector2 convertirCursorAlMundo(const sf::RenderWindow& ventana, const Presentacion& presentacion, sf::Vector2i cursorPixel);` | Ventana y presentación por referencia constante, píxel por valor. Convierte el cursor usando la cámara del mundo. |
 | Actualizar | `void actualizarCamara(Presentacion& presentacion, const Partida& partida);` | Presentación por referencia mutable y partida por referencia constante. Centra la cámara en el jugador dentro de los límites del mapa. |
 | Calcular | `Vector2 obtenerApuntado(const Jugador& jugador, Vector2 cursor);` | Jugador por referencia constante y cursor por valor. Devuelve la dirección hacia el cursor o conserva la anterior si coincide con el jugador. |
 | Calcular | `constexpr float productoEscalar(Vector2 a, Vector2 b);` | Vectores por valor. Devuelve su producto escalar. |
@@ -303,6 +295,7 @@ Los parámetros sin `&` se pasan por valor. Una referencia mutable (`&`) permite
 | Actualizar | `void actualizarEnemigos(Partida& partida, float deltaTime);` | Partida por referencia mutable y tiempo por valor. Actualiza la persecución. |
 | Actualizar | `void actualizarOleadas(Partida& partida, float deltaTime);` | Avanza el reloj y activa las filas alcanzadas del arreglo fijo. |
 | Actualizar | `void actualizarGeneracion(Partida& partida, float deltaTime, std::mt19937& generador);` | Partida y generador por referencia mutable, tiempo por valor. Comprueba el intervalo, el cupo y la posición, y agrega un enemigo con `push_back` si encuentra un lugar válido. |
+| Actualizar | `bool generarEnemigo(Partida& partida, TipoEnemigo tipo, std::mt19937& generador);` | Busca una posición válida y devuelve si agregó el enemigo al vector. Es interna de Entidades. |
 | Actualizar | `void crearProyectil(Partida& partida, Vector2 direccionDisparo);` | Partida por referencia mutable y dirección por valor. Agrega un proyectil con `push_back`. |
 | Decidir | `bool tocaPared(Vector2 posicion, Vector2 tamanoEscena);` | Ambos parámetros por valor. Devuelve si el proyectil toca un borde. Es auxiliar interna de Combate. |
 | Calcular | `float avanceHastaImpacto(Vector2 inicio, Vector2 tramo, const Enemigo& enemigo);` | Inicio y tramo por valor, enemigo por referencia constante. Devuelve dónde ocurre el impacto dentro del tramo. Un valor mayor que 1 queda fuera del recorrido. Es auxiliar interna de Combate. |
@@ -316,6 +309,7 @@ Los parámetros sin `&` se pasan por valor. Una referencia mutable (`&`) permite
 | Decidir | `OpcionPausa seleccionarOpcionPausa(const sf::RenderWindow& ventana, sf::Vector2i cursorPixel);` | Devuelve la opción pulsada en el panel. `ejecutarJuego()` ejecuta la acción y mantiene la bandera `enPausa`. |
 | Mostrar | `void dibujarPartida(sf::RenderWindow& ventana, const Partida& partida, Presentacion& presentacion, const std::string& nombreJugador, const std::string& mensajeRegistro, bool enPausa);` | Ventana y presentación por referencia mutable. Partida por referencia constante. Dibuja la escena, el panel de pausa o el resultado. |
 | Mostrar | `Presentacion prepararPresentacion(const sf::RenderWindow& ventana, const Partida& partida);` | Ventana y partida por referencia constante. Devuelve las figuras, la fuente y la cámara inicial. |
+| Mostrar | `void dibujarMenuOPanel(sf::RenderWindow& ventana, const Presentacion& presentacion, Pantalla pantalla, bool desdePausa);` | Dibuja el menú o el panel activo. El origen indica adónde debe volver Ajustes. |
 
 `ejecutarJuego()` llama a `cambiarPausa()` al soltar Esc y al reanudar o reiniciar desde el panel. La función cambia `enPausa` y reinicia el reloj del fotograma. El ciclo solo actualiza la simulación si la pantalla es `Partida` y `enPausa` es falso. `seleccionarOpcionPausa()` identifica el botón y `reiniciarPartida()` restablece la sesión desde el menú o la pausa.
 
@@ -330,28 +324,11 @@ Los parámetros sin `&` se pasan por valor. Una referencia mutable (`&`) permite
 | Archivo | `bool guardarConfiguracion(const std::string& ruta, const Configuracion& configuracion);` | Recibe ambos datos por referencia constante y devuelve si el guardado fue correcto. |
 | Actualizar | `void aplicarVolumenes(Audio& audio, const Configuracion& configuracion);` | Modifica los recursos de audio usando las preferencias recibidas por referencia constante. |
 
-### Otros prototipos previstos en el perfil
-
-Estos contratos describen las interfaces previstas para las siguientes etapas.
-
-`EntradaPartida` contiene la dirección de movimiento, las coordenadas de apuntado y la solicitud de ataque. `PlanificarOleada` contiene el instante de inicio y el arreglo fijo de `GrupoOleada`. Cada grupo indica tipo y cantidad. `EstadisticasJugador` contiene un entero para la cantidad de partidas y dos valores decimales para el porcentaje de victorias y el tiempo promedio.
-
-| Clasificación | Prototipo | Entrada y resultado |
-| --- | --- | --- |
-| Actualizar | `void actualizarMovimiento(Partida& partida, const EntradaPartida& entrada, float deltaTime);` | Actualiza las posiciones y aplica los límites del mapa. |
-| Actualizar | `bool aplicarDanioContacto(Jugador& jugador, const Enemigo& enemigo);` | Aplica daño si procede y devuelve si hubo un golpe. |
-| Actualizar | `void actualizarInvulnerabilidad(Jugador& jugador, float deltaTime);` | Reduce el temporizador hasta cero. |
-| Actualizar | `void agregarEnemigo(Partida& partida, const Enemigo& enemigo);` | Inserta un enemigo en el vector con `push_back`. |
-| Actualizar | `void agregarProyectil(Partida& partida, const Proyectil& proyectil);` | Inserta un proyectil en el vector con `push_back`. |
-| Actualizar | `void retirarInactivos(Partida& partida);` | Elimina de los vectores enemigos y proyectiles inactivos con `erase`. |
-| Decidir | `ResultadoPartida determinarResultado(const Partida& partida);` | Devuelve el resultado a partir de la vida del jugador y el estado del jefe. |
-| Mostrar | `void mostrarPartida(const Partida& partida);` | Dibuja el estado recibido. |
-
 ### Prototipos del historial
 
 | Módulo | Clasificación | Prototipo | Paso de parámetros y resultado |
 | --- | --- | --- | --- |
-| Entrada | Actualizar | `void actualizarNombreJugador(std::string& nombre, char32_t caracter);` | Edita el nombre por referencia según el carácter recibido por valor. |
+| Entrada | Ingresar | `void actualizarNombreJugador(std::string& nombre, char32_t caracter);` | Edita el nombre por referencia según el carácter recibido por valor. |
 | Historial | Calcular | `RegistroPartida construirRegistroPartida(const std::string& nombre, const Partida& partida);` | Recibe el nombre y la partida por referencia constante y copia los datos al registro. |
 | Historial | Archivo | `bool registrarPartida(const std::string& ruta, const RegistroPartida& registro);` | Ruta y registro por referencia constante. Devuelve si la escritura fue correcta. |
 | Historial | Archivo | `bool leerHistorial(const std::string& ruta, std::vector<RegistroPartida>& registros);` | Ruta por referencia constante y vector por referencia mutable. Devuelve si la lectura fue válida. |
@@ -440,19 +417,19 @@ calcularEstadisticas(registros, nombre)
 
 | Caso | Datos y procedimiento | Resultado esperado |
 | --- | --- | --- |
-| Historial binario | Registrar una victoria de Ana de 90 s, oleada 4 y 12 enemigos. Cerrar y reabrir. | Aparece un único registro con los cinco campos intactos. |
+| Historial binario | Partir de un historial vacío y registrar una victoria de Juan de 90 s, oleada 4 y 12 enemigos. Cerrar y reabrir. | Aparece un único registro con los cinco campos intactos. |
 | Mejores partidas | Guardar partidas en orden de 45, 90 y 60 s. | El menú muestra 90, 60 y 45 s. |
-| Estadísticas | Ana tiene victoria de 90 s, derrota de 45 s y victoria de 60 s. Luis tiene una derrota de 120 s. | Ana tiene 3 partidas, 66,67 % de victorias y 65 s de promedio. |
-| Empate en mejores partidas | Registrar Ana 60 s, Luis 90 s y Eva 60 s, en ese orden. | Se muestra Luis, Ana y Eva. Ana se mantiene antes que Eva. |
+| Estadísticas | Juan tiene victoria de 90 s, derrota de 45 s y victoria de 60 s. Luis tiene una derrota de 120 s. | Juan tiene 3 partidas, 66,67 % de victorias y 65 s de promedio. |
+| Empate en mejores partidas | Registrar Ana 90 s, Luis 60 s y Juan 90 s, en ese orden. | Se muestra Ana, Juan y Luis. Ana se mantiene antes que Juan. |
 | Registro truncado | Añadir un byte sobrante al final de una copia del archivo. | La lectura devuelve error y la consulta informa del problema. |
 | Historial vacío | Abrir las consultas sin archivo o con un nombre sin coincidencias. | Tabla vacía o tres estadísticas en cero, según la consulta. |
 
 | Semana | Entregable |
 | --- | --- |
-| 1 | Perfil corregido y modelo en C++ independiente de SFML, con movimiento y límites comprobables. |
-| 2 | Combate, colisiones, invulnerabilidad y programación de oleadas con pruebas de lógica. |
-| 3 | Lógica completa, victoria y derrota, historial binario y las dos consultas disponibles desde el menú. |
-| 4 | Animaciones, música y efectos tras completar el entregable de la semana 3. Pruebas integradas y preparación de la defensa. Si falta tiempo, reducir la producción multimedia. |
+| 1 | Perfil corregido, diseño modular y prototipo con movimiento, límites del mapa y seguimiento de cámara. |
+| 2 | Disparos, persecución, oleadas, colisiones, daño e invulnerabilidad, con un registro de pruebas de la lógica. |
+| 3 | Minijefes, jefe final, menú, pausa, resultados y preferencias de audio. Historial persistente y dos consultas verificadas al reabrir, con empates y estadísticas contrastadas a mano. |
+| 4 | Animaciones, música, efectos, pruebas integradas y preparación de la defensa. Entrega del código, ejecutable con recursos y registro final de pruebas. Si falta tiempo, reducir la producción multimedia. |
 
 ## 14. Decisiones pendientes
 
@@ -460,12 +437,13 @@ Estas cuestiones deben concretarse antes de implementar o validar su comportamie
 
 | Aspecto | Decisión necesaria |
 | --- | --- |
-| Entrada de disparo | Pulsación individual o disparo sostenido mientras se mantiene el botón. |
+| Entrada e intervalo de disparo | Definir la duración del intervalo y decidir entre pulsación individual y disparo sostenido. |
 | Mapa y cámara | Ajuste de las dimensiones provisionales y de la resolución tras las pruebas de partida. |
 | Balance | Atributos iniciales del jugador y enemigos, proyectiles e invulnerabilidad. |
 | Apariciones | Intervalos, cantidades, posiciones, número de minijefes y momento del jefe final. |
 | Ajustes | Controles de volumen y momento de guardado de cambios. |
-| Configuración | Ruta, formato de archivo y volúmenes predeterminados. |
+| Configuración | Ruta y formato del archivo de preferencias. |
+| Opciones del menú principal | El criterio de aprobación del apartado 12 exige al menos seis opciones y dos cálculos. El requisito funcional 1 enumera cinco opciones, incluidas las dos consultas. Queda por confirmar cómo se contará o completará la sexta opción. |
 | Recursos | Dimensiones gráficas, animaciones, recursos imprescindibles y manejo de fallos de carga. |
 
 Resolver una cuestión de esta tabla concreta la versión académica; no autoriza incorporar sistemas del diseño ampliado. Las modificaciones importantes se registrarán también en `Decisiones.md`

@@ -25,7 +25,7 @@ Antes de modificar el código, revisar su estado actual y los documentos pertine
 | `docs/Configuracion.md` | Entorno, ubicaciones y comandos de compilación y ejecución. |
 | `docs/Estado.md`, si existe | Funcionamiento comprobado, limitaciones y siguiente tarea. |
 | `docs/Decisiones.md`, si existe | Decisiones vigentes y acuerdos sustituidos. |
-| Perfil académico simplificado en `docs/` | Compromiso presentado al docente. Comprobar su nombre real. |
+| `docs/Perfil_Academico_Corregido.docx` | Referencia vigente aprobada por el director. |
 
 Consultar `Diseno_Ampliado.md`, el perfil ampliado y los documentos históricos solo cuando sean pertinentes. No tratarlos como requisitos actuales.
 
@@ -71,6 +71,6 @@ No afirmar que una prueba pasó si no se ejecutó. Distinguir entre revisión de
 - Actualizar `docs/Estado.md`, si existe, cuando cambie el funcionamiento comprobado o aparezca un problema relevante. Indicar qué se verificó y en qué entorno.
 - Actualizar `docs/Diseno.md` cuando se acuerde un cambio de comportamiento de la versión vigente.
 - Registrar decisiones importantes en `docs/Decisiones.md`, si existe, señalando qué acuerdo sustituyen.
-- Conservar el perfil enviado como referencia académica. No modificarlo automáticamente por cada cambio de código.
+- Conservar el perfil corregido aprobado como referencia académica y el perfil original como antecedente. Actualizar la documentación de trabajo cuando cambie el código.
 - No copiar conversaciones enteras en la documentación ni duplicar el estado detallado en el README.
 - Explicar en español qué cambió, por qué, cómo funciona y cómo se comprobó. Referenciar los archivos pertinentes y facilitar la comprensión necesaria para la defensa.

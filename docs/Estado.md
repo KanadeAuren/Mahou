@@ -1,8 +1,19 @@
 # Mahou — Estado del proyecto
 
+## Revisión del 10 de diciembre de 2026
+
+Se contrastaron el perfil corregido aprobado y el código del Avance 1 en Windows con PowerShell. Esta revisión fue documental y de código fuente. [Perfil aprobado](Perfil_Academico_Corregido.docx)
+
+| Requisito o diferencia | Estado observado |
+| --- | --- |
+| Preferencias de volumen | Ajustes abre desde el menú y la pausa. El panel muestra el título y Volver. `Configuracion` declara 70 para música y efectos. Faltan los controles, la lectura, la validación, el guardado y la aplicación a la reproducción. |
+| Intervalo de disparo | El clic izquierdo crea un proyectil en partida activa. Falta aplicar el intervalo exigido por el perfil. |
+| Balance provisional | En la primera oleada, el Anexo A indica 4 básicos, 3 tanques y 2 rápidos. El código agrega después 3 tanques y 5 rápidos. El minijefe tiene 40 puntos de vida en el código y 300 en el Anexo A. |
+| Menú principal | El código ofrece las cinco acciones del requerimiento funcional 1, incluidas las dos consultas. Queda por resolver el mínimo de seis indicado en el criterio de aprobación. |
+
 ## Comprobación del 20 de noviembre de 2026
 
-En Windows 11 con PowerShell, CMake falló al regenerar la compilación porque la caché apuntaba a un ejecutable de Git que ya no existía. Se corrigió la ruta en la carpeta `build/` existente y se volvió a habilitar la descarga de dependencias. La configuración de CMake terminó correctamente y, desde otra sesión de PowerShell, Ninja confirmó que el ejecutable estaba al día. También se compiló y enlazó el código actual reutilizando las dependencias locales. El procedimiento está en [Configuracion.md](Configuracion.md).
+En Windows 11 con PowerShell, CMake falló al regenerar la compilación porque la caché apuntaba a un ejecutable de Git que ya no existía. Se corrigió la ruta en la carpeta `build/` existente y se volvió a habilitar la descarga de dependencias. La configuración de CMake terminó correctamente y, desde otra sesión de PowerShell, Ninja confirmó que el ejecutable estaba al día. También se compiló y enlazó el código actual reutilizando las dependencias locales. El procedimiento está en [Configuracion.md](configuracion.md).
 
 ## Comprobación del 19 de noviembre de 2026
 
@@ -42,6 +53,7 @@ El botón Salir del juego del menú principal cierra la ventana y termina el pro
 | `Entidades.cpp` | Movimiento y límites del jugador, persecución y generación de enemigos. |
 | `Combate.cpp` | Creación y actualización de proyectiles, colisiones, daño y retirada de enemigos derrotados. |
 | `Presentacion.cpp` | Preparación de figuras y dibujo a partir del estado de la partida. |
+| `Historial.cpp` | Lectura y escritura de registros binarios, orden estable por tiempo y estadísticas por jugador. |
 
 El 20 de noviembre de 2026, `cmake --build build --parallel 4` regeneró la configuración, compiló los módulos con Ninja y enlazó `Mahou.exe` en Windows 11. Esta comprobación cubrió la compilación y el enlace.
 
@@ -63,9 +75,9 @@ El 20 de noviembre de 2026, `cmake --build build --parallel 4` regeneró la conf
 
 ## Próximo paso
 
-- Ajustar los tiempos, las cantidades y los atributos tras probar las oleadas en partida. Queda pendiente la pantalla de resultados con reinicio.
-- Implementar los controles de Ajustes. Los prototipos, algoritmos y pruebas de referencia están en [Diseno.md](Diseno.md).
-- Quedan pendientes las animaciones, la música, los efectos y la persistencia de las preferencias de audio.
+- Completar los controles de volumen de Ajustes y la persistencia de ambos valores. Comprobar que al reabrir se recuperan de forma independiente y que cada dato ausente o inválido usa 70. [Diseño de las preferencias](diseno.md#preferencias-de-audio)
+- Implementar el intervalo de disparo y ajustar tiempos, cantidades y atributos tras probar las oleadas en partida.
+- Incorporar las animaciones, la música y los efectos, y comprobar que la reproducción usa los volúmenes guardados.
 
 ## Corte para el Avance 1
 
@@ -73,7 +85,7 @@ El 23 de noviembre de 2026 se comprobó que la compilación de CMake y Ninja est
 
 El prototipo permite demostrar movimiento, apuntado, disparo, generación y persecución de enemigos, daño, invulnerabilidad y derrota. El modelo, las entidades y el combate usan tipos propios de C++. El controlador todavía usa SFML para la ventana, los eventos y el reloj. En ese corte, la generación era periódica. Las oleadas programadas se incorporaron después. La victoria se incorporó después. El guardado binario se incorporó después. Las consultas del historial se incorporaron después.
 
-El diseño revisado incorpora las observaciones sobre el perfil. El archivo `Perfil_Academico.docx` conserva la versión enviada originalmente. [Diseño revisado](diseno.md) · [Observaciones del docente](OBSERVACIONES_Perfil_Ruiz.docx)
+El corte del Avance 1 se conserva como antecedente. El diseño vigente se basa en la versión corregida aprobada. [Perfil original](Perfil_Academico.docx) · [Perfil corregido](Perfil_Academico_Corregido.docx)
 
 ## Tipos de enemigo
 

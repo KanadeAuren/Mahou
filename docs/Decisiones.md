@@ -17,7 +17,7 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 
 ## D-001 — Priorizar la versión académica
 
-**Estado:** vigente.
+**Estado:** sustituida por D-011.
 
 **Decisión:** completar primero la versión académica descrita en el perfil simplificado enviado al docente. Las ampliaciones se incorporarán mediante tareas que las incluyan expresamente.
 
@@ -27,9 +27,9 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 
 ## D-002 — Separar el diseño vigente del ampliado
 
-**Estado:** vigente.
+**Estado:** vigente. D-011 actualiza la referencia académica.
 
-**Decisión:** `Diseno.md` describe la versión académica. Las funciones futuras se documentarán en `Diseno_Ampliado.md`. Se conservan ambos perfiles identificando al simplificado como referencia académica vigente y al ampliado como borrador de referencia futura.
+**Decisión:** `Diseno.md` describe la versión académica y `Diseno_Ampliado.md` conserva las propuestas futuras. El perfil académico vigente se identifica en D-011 y el perfil ampliado se conserva como borrador.
 
 **Motivo:** evitar que los documentos históricos o las ideas futuras se interpreten como instrucciones actuales de implementación.
 
@@ -91,7 +91,7 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 
 **Decisión:** guardar un registro por partida terminada y ofrecer dos cálculos en el menú principal. El módulo Historial concentra la lectura, la escritura y los cálculos. Control coordina el registro al finalizar y las consultas del menú. Presentación dibuja sus resultados. Las mejores partidas se ordenan por tiempo de supervivencia. Las estadísticas muestran partidas jugadas, porcentaje de victorias y tiempo promedio por jugador.
 
-**Motivo:** atender las observaciones de la revisión 1 del perfil SIS-112. [Observaciones del perfil](OBSERVACIONES_Perfil_Ruiz.docx)
+**Motivo:** atender las observaciones de la revisión 1 del perfil SIS-112. El alcance quedó recogido en los requerimientos 9 a 11 del perfil aprobado. [Perfil académico corregido](Perfil_Academico_Corregido.docx)
 
 ## D-009 — Independizar el modelo y la lógica de SFML
 
@@ -105,6 +105,14 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 
 **Decisión:** cuando un proyectil derrota al jefe, Control fija la victoria y cierra la actualización antes de aplicar daño por contacto o generar otro enemigo.
 
+## D-011 — Adoptar el perfil corregido aprobado
+
+**Estado:** vigente. Sustituye D-001 y actualiza la referencia de D-002.
+
+**Decisión:** usar el perfil corregido aprobado por el director como referencia de alcance, diseño modular, validación y cronograma. Conservar el perfil original como antecedente. [Perfil académico corregido](Perfil_Academico_Corregido.docx)
+
+**Consecuencia:** el registro se confirma desde Resultados en `historial.dat`. Los volúmenes se guardan en un archivo separado, se validan de 0 a 100 y usan 70 por cada dato ausente o inválido. El cronograma sitúa las preferencias y las consultas del historial en la semana 3 y la producción multimedia en la semana 4.
+
 ## Cuestiones todavía abiertas
 
-Las cuestiones pendientes de diseño se consultan en `Diseno.md`. Entre ellas están la modalidad del disparo, los parámetros de balance y el ajuste de la programación de apariciones. Este registro no las da por resueltas.
+Quedan por concretar la modalidad y el intervalo de disparo, el balance de apariciones, el guardado de las preferencias y el mínimo de opciones del menú principal. [Decisiones pendientes del diseño](diseno.md#14-decisiones-pendientes)
