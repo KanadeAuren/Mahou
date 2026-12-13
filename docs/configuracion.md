@@ -48,4 +48,6 @@ El ejecutable está en `X:\Proyectos\Mahou\build\bin\Mahou.exe`. El estudiante c
 
 El juego carga `assets/fonts/Roboto.ttf` desde el directorio de trabajo. Al ejecutar desde el editor, configura la raíz del proyecto como directorio de trabajo.
 
-Las partidas cuyo registro se confirma en Resultados se guardan en `historial.dat` dentro del directorio de trabajo. Mejores partidas y Estadísticas leen el archivo desde ese mismo directorio. Las preferencias de audio tendrán su propio archivo local. [Persistencia y preferencias](diseno.md#10-preferencias-y-persistencia)
+Los archivos locales `historial.dat` y `configuracion.dat` se leen y guardan en el directorio de trabajo. [Persistencia y preferencias](diseno.md#10-preferencias-y-persistencia)
+
+El juego busca música en `assets/audio/musica.ogg` y un efecto de disparo en `assets/audio/disparo.wav`. Son rutas provisionales para los archivos que se incorporarán después. Mientras falte cualquiera de ellos, su reproducción queda inactiva y Ajustes sigue disponible.

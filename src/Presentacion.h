@@ -12,6 +12,7 @@ struct Jugador;
 struct Partida;
 struct RegistroPartida;
 struct EstadisticasJugador;
+struct Configuracion;
 enum class Pantalla;
 
 enum class OpcionPausa { Ninguna, Reanudar, Ajustes, Reiniciar, Menu };
@@ -38,6 +39,9 @@ bool seleccionoSalirDelJuego(const sf::RenderWindow& ventana, sf::Vector2i curso
 OpcionPausa seleccionarOpcionPausa(const sf::RenderWindow& ventana, sf::Vector2i cursorPixel);
 void dibujarMenuOPanel(sf::RenderWindow& ventana, const Presentacion& presentacion, Pantalla pantalla,
                        bool desdePausa);
+bool seleccionarVolumen(const sf::RenderWindow& ventana, sf::Vector2i cursorPixel, Configuracion& configuracion);
+void dibujarAjustes(sf::RenderWindow& ventana, const Presentacion& presentacion, bool desdePausa,
+                    const Configuracion& configuracion, bool errorGuardado);
 void mostrarMejoresPartidas(sf::RenderWindow& ventana, const Presentacion& presentacion,
                             const std::vector<RegistroPartida>& registros, std::size_t pagina, bool historialValido);
 void mostrarEstadisticas(sf::RenderWindow& ventana, const Presentacion& presentacion, const std::string& nombre,

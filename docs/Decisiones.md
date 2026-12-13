@@ -113,6 +113,10 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 
 **Consecuencia:** el registro se confirma desde Resultados en `historial.dat`. Los volúmenes se guardan en un archivo separado, se validan de 0 a 100 y usan 70 por cada dato ausente o inválido. El cronograma sitúa las preferencias y las consultas del historial en la semana 3 y la producción multimedia en la semana 4.
 
+## D-012 — Guardar el volumen al ajustar cada barra
+
+El 11 de diciembre de 2026 se concretó el formato previsto en D-011. Cada clic guarda los dos volúmenes como enteros binarios de 32 bits en `configuracion.dat`, reemplazando el archivo mediante una escritura temporal. Ajustes aplica el cambio en el momento e informa si el guardado falla.
+
 ## Cuestiones todavía abiertas
 
-Quedan por concretar la modalidad y el intervalo de disparo, el balance de apariciones, el guardado de las preferencias y el mínimo de opciones del menú principal. [Decisiones pendientes del diseño](diseno.md#14-decisiones-pendientes)
+Quedan por concretar la modalidad y el intervalo de disparo, el balance de apariciones y el mínimo de opciones del menú principal. [Decisiones pendientes del diseño](diseno.md#14-decisiones-pendientes)

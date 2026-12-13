@@ -1,4 +1,6 @@
 #include "ControlJuego.h"
+#include "Audio.h"
+#include "Configuracion.h"
 #include "Combate.h"
 #include "DatosPartida.h"
 #include "Entidades.h"
@@ -16,6 +18,7 @@
 namespace
 {
 constexpr char rutaHistorial[] = "historial.dat";
+constexpr char rutaConfiguracion[] = "configuracion.dat";
 
 void cambiarPausa(bool& enPausa, bool nuevoEstado, sf::Clock& relojFotograma)
 {
@@ -43,6 +46,10 @@ void ejecutarJuego()
     reiniciarPartida(partida);
     std::mt19937 generador(std::random_device{}());
     Presentacion presentacion = prepararPresentacion(ventana, partida);
+    Configuracion configuracion = leerConfiguracion(rutaConfiguracion);
+    Audio audio;
+    iniciarAudio(audio, configuracion);
+    bool errorGuardado = false;
     sf::Clock relojFotograma;
     std::string nombreJugador;
     std::string mensajeRegistro;
@@ -115,6 +122,13 @@ void ejecutarJuego()
             if (!clicIzquierdo)
                 continue;
 
+            if (pantalla == Pantalla::Ajustes && seleccionarVolumen(ventana, clic->position, configuracion))
+            {
+                aplicarVolumenes(audio, configuracion);
+                errorGuardado = !guardarConfiguracion(rutaConfiguracion, configuracion);
+                continue;
+            }
+
             if (pantalla == Pantalla::Partida)
             {
                 if (enPausa)
@@ -144,6 +158,7 @@ void ejecutarJuego()
                 const Vector2 cursor = convertirCursorAlMundo(ventana, presentacion, clic->position);
                 const Vector2 direccion = obtenerApuntado(jugador, cursor);
                 crearProyectil(partida, direccion);
+                reproducirDisparo(audio);
             }
             else
             {
@@ -213,6 +228,8 @@ void ejecutarJuego()
         else if (pantalla == Pantalla::EstadisticasPorJugador)
             mostrarEstadisticas(ventana, presentacion, nombreConsulta, estadisticas ? &*estadisticas : nullptr,
                                 historialValido);
+        else if (pantalla == Pantalla::Ajustes)
+            dibujarAjustes(ventana, presentacion, enPausa, configuracion, errorGuardado);
         else
             dibujarMenuOPanel(ventana, presentacion, pantalla, enPausa);
     }

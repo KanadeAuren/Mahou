@@ -36,6 +36,8 @@ add_executable(Mahou
     src/combate.cpp
     src/Presentacion.cpp
     src/Historial.cpp
+    src/Configuracion.cpp
+    src/Audio.cpp
 )
 
 # Estándar a usar de C++

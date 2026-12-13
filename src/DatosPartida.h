@@ -119,9 +119,3 @@ struct Partida
     float tiempoHastaGeneracion = intervaloGeneracion;
     ResultadoPartida resultado = ResultadoPartida::EnCurso;
 };
-
-struct Configuracion
-{
-    int volumenMusica = 70;
-    int volumenEfectos = 70;
-};

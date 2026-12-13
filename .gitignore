@@ -2,5 +2,7 @@
 /build/
 /build-*/
 /historial.dat
+/configuracion.dat
+/configuracion.dat.tmp
 # Archivos temporales
 *.log

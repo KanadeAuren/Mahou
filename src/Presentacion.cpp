@@ -1,4 +1,5 @@
 #include "Presentacion.h"
+#include "Configuracion.h"
 #include "DatosPartida.h"
 #include "Historial.h"
 #include <SFML/Graphics/RectangleShape.hpp>
@@ -68,6 +69,18 @@ void dibujarBoton(sf::RenderWindow& ventana, const sf::Font& fuente,
 
 constexpr float alturaVolver = 230.f;
 constexpr float alturaSalirDelJuego = 266.f;
+
+struct ControlVolumen
+{
+    const char32_t* titulo;
+    float altura;
+    int Configuracion::*valor;
+};
+
+constexpr ControlVolumen controlesVolumen[]{
+    {U"Música", -90.f, &Configuracion::volumenMusica},
+    {U"Efectos", 65.f, &Configuracion::volumenEfectos}
+};
 
 sf::Vector2f aVectorSFML(Vector2 vector)
 {
@@ -234,6 +247,46 @@ void dibujarMenuOPanel(sf::RenderWindow& ventana, const Presentacion& presentaci
                       bool desdePausa)
 {
     dibujarMarcoMenu(ventana, presentacion, pantalla, desdePausa);
+    ventana.display();
+}
+
+bool seleccionarVolumen(const sf::RenderWindow& ventana, sf::Vector2i cursorPixel, Configuracion& configuracion)
+{
+    const auto cursor = ventana.mapPixelToCoords(cursorPixel, ventana.getDefaultView());
+    for (const auto& control : controlesVolumen)
+    {
+        const auto area = areaBoton(ventana, control.altura);
+        if (area.contains(cursor))
+        {
+            const float proporcion = (cursor.x - area.position.x) / area.size.x;
+            configuracion.*control.valor = static_cast<int>(proporcion * 100.f + 0.5f);
+            return true;
+        }
+    }
+    return false;
+}
+
+void dibujarAjustes(sf::RenderWindow& ventana, const Presentacion& presentacion, bool desdePausa,
+                    const Configuracion& configuracion, bool errorGuardado)
+{
+    dibujarMarcoMenu(ventana, presentacion, Pantalla::Ajustes, desdePausa);
+    for (const auto& control : controlesVolumen)
+    {
+        const auto area = areaBoton(ventana, control.altura);
+        const int volumen = configuracion.*control.valor;
+        const auto centro = area.position + area.size / 2.f;
+        dibujarBoton(ventana, presentacion.fuente, U"", area);
+        sf::RectangleShape nivel({area.size.x * volumen / 100.f, area.size.y});
+        nivel.setPosition(area.position);
+        nivel.setFillColor(sf::Color(116, 72, 155));
+        ventana.draw(nivel);
+        dibujarTextoCentrado(ventana, presentacion.fuente, control.titulo, 30,
+                             {centro.x, area.position.y - 24.f});
+        dibujarTextoCentrado(ventana, presentacion.fuente, std::to_string(volumen) + " %", 32, centro);
+    }
+    if (errorGuardado)
+        dibujarTextoCentrado(ventana, presentacion.fuente, U"No se pudo guardar configuracion.dat", 26,
+                             ventana.getDefaultView().getCenter() + sf::Vector2f{0.f, 183.f});
     ventana.display();
 }
 

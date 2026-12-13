@@ -1,5 +1,11 @@
 # Mahou — Estado del proyecto
 
+## Ajustes de audio del 11 de diciembre de 2026
+
+Ajustes ofrece dos barras de 0 a 100 desde el menú principal y desde Pausa. Cada clic actualiza el volumen y escribe ambos valores en `configuracion.dat`. Al abrir el juego, cada dato ausente o inválido toma el valor 70. Las rutas provisionales de música y disparo están documentadas en la [guía de configuración](configuracion.md).
+
+En Windows, CMake y Ninja compilaron y enlazaron el ejecutable, y la ventana abrió sin los archivos de audio. Una prueba aislada de C++ verificó el archivo ausente, el reemplazo al guardar de nuevo, los límites 0 y 100, y la recuperación parcial ante valores inválidos o truncados. Una prueba con SFML verificó las zonas de clic y permitió revisar visualmente las barras y el botón de regreso a Pausa. Quedan pendientes la navegación completa con clics en el ejecutable y la comprobación auditiva con los recursos definitivos.
+
 ## Revisión del 10 de diciembre de 2026
 
 Se contrastaron el perfil corregido aprobado y el código del Avance 1 en Windows con PowerShell. Esta revisión fue documental y de código fuente. [Perfil aprobado](Perfil_Academico_Corregido.docx)
@@ -75,7 +81,7 @@ El 20 de noviembre de 2026, `cmake --build build --parallel 4` regeneró la conf
 
 ## Próximo paso
 
-- Completar los controles de volumen de Ajustes y la persistencia de ambos valores. Comprobar que al reabrir se recuperan de forma independiente y que cada dato ausente o inválido usa 70. [Diseño de las preferencias](diseno.md#preferencias-de-audio)
+- Comprobar el recorrido completo del panel Ajustes desde el menú y desde la pausa, incluido el guardado y la reapertura del juego. [Diseño de las preferencias](diseno.md#preferencias-de-audio)
 - Implementar el intervalo de disparo y ajustar tiempos, cantidades y atributos tras probar las oleadas en partida.
 - Incorporar las animaciones, la música y los efectos, y comprobar que la reproducción usa los volúmenes guardados.
 

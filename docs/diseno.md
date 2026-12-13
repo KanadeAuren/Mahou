@@ -157,7 +157,7 @@ Los indicadores muestran la vida, el reloj de simulación en segundos enteros, l
 
 Durante la pausa se siguen atendiendo eventos y dibujando la escena y la interfaz. Se detienen el tiempo de partida, el movimiento, las apariciones, los proyectiles y los temporizadores de combate. Al reanudar no se debe aplicar como deltaTime todo el tiempo pasado en pausa.
 
-`Pantalla` distingue `Menu`, `Partida`, `Resultados`, `Ajustes`, `MejoresPartidas` y `EstadisticasPorJugador`. Los paneles secundarios permiten volver al menú. Mejores partidas y Estadísticas por jugador consultan el historial. Ajustes muestra su título y el botón Volver mientras se implementan los volúmenes. Control mantiene `enPausa` junto a la pantalla actual. Si Configuración se abre desde la pausa, el botón Volver regresa a la partida pausada. Reiniciar crea una sesión nueva y Salir al menú abandona la sesión sin registrar un resultado.
+`Pantalla` distingue `Menu`, `Partida`, `Resultados`, `Ajustes`, `MejoresPartidas` y `EstadisticasPorJugador`. Mejores partidas y Estadísticas por jugador consultan el historial. Control mantiene `enPausa` junto a la pantalla actual. Si Ajustes se abre desde la pausa, el botón Volver regresa a la partida pausada. Reiniciar crea una sesión nueva y Salir al menú abandona la sesión sin registrar un resultado.
 
 ## 8. Organización modular y datos
 
@@ -251,7 +251,7 @@ El nombre debe dejar espacio para el terminador. Mahou escribe la estructura com
 
 El archivo local de preferencias se mantiene separado de `historial.dat`. Contiene `volumenMusica` y `volumenEfectos`, enteros entre 0 y 100 inclusive. Al iniciar se lee el archivo y se usa 70 para cada valor ausente o inválido. Si falta el archivo, ambos volúmenes empiezan en 70.
 
-Los cambios de volumen se aplican a la reproducción con `aplicarVolumenes()`. Ajustes se abre desde el menú principal o desde Pausa. Al volver desde Ajustes, se recupera la pantalla de origen y, si se entró desde Pausa, la partida sigue pausada. El formato, la ruta y el momento de escritura se definirán al implementar Configuración.
+Cada clic en una barra selecciona un porcentaje y aplica ambos valores a los recursos disponibles con `aplicarVolumenes()`. Control intenta guardarlos en ese momento. `configuracion.dat` contiene dos enteros binarios de 32 bits, primero música y luego efectos. Se escribe un archivo temporal antes de reemplazar el anterior. Ajustes muestra un aviso si falla la escritura y otro clic permite reintentar.
 
 Un fallo de escritura debe comunicarse sin afirmar que las preferencias se guardaron correctamente. No se serializa `Partida`, ni se escriben directamente en binario estructuras que contengan vectores o recursos de SFML.
 
@@ -313,9 +313,9 @@ Los parámetros sin `&` se pasan por valor. Una referencia mutable (`&`) permite
 
 `ejecutarJuego()` llama a `cambiarPausa()` al soltar Esc y al reanudar o reiniciar desde el panel. La función cambia `enPausa` y reinicia el reloj del fotograma. El ciclo solo actualiza la simulación si la pantalla es `Partida` y `enPausa` es falso. `seleccionarOpcionPausa()` identifica el botón y `reiniciarPartida()` restablece la sesión desde el menú o la pausa.
 
-### Prototipos previstos de configuración
+### Prototipos de configuración y audio
 
-`Configuracion` ya declara `volumenMusica` y `volumenEfectos`, ambos con valor inicial 70. Las siguientes interfaces están previstas.
+`Configuracion` declara `volumenMusica` y `volumenEfectos`, ambos con valor inicial 70.
 
 | Clasificación | Prototipo | Entrada y resultado |
 | --- | --- | --- |
@@ -441,8 +441,6 @@ Estas cuestiones deben concretarse antes de implementar o validar su comportamie
 | Mapa y cámara | Ajuste de las dimensiones provisionales y de la resolución tras las pruebas de partida. |
 | Balance | Atributos iniciales del jugador y enemigos, proyectiles e invulnerabilidad. |
 | Apariciones | Intervalos, cantidades, posiciones, número de minijefes y momento del jefe final. |
-| Ajustes | Controles de volumen y momento de guardado de cambios. |
-| Configuración | Ruta y formato del archivo de preferencias. |
 | Opciones del menú principal | El criterio de aprobación del apartado 12 exige al menos seis opciones y dos cálculos. El requisito funcional 1 enumera cinco opciones, incluidas las dos consultas. Queda por confirmar cómo se contará o completará la sexta opción. |
 | Recursos | Dimensiones gráficas, animaciones, recursos imprescindibles y manejo de fallos de carga. |
 
