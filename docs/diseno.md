@@ -14,7 +14,7 @@ Las ampliaciones se incorporan cuando la tarea las solicita expresamente. [Dise�
 
 - Un jugador, una hechicera controlable y un mapa con límites.
 - Movimiento mediante teclado, apuntado mediante ratón y cámara de seguimiento limitada al mapa.
-- Ataque mágico básico con proyectiles e intervalo entre disparos.
+- Ataque mágico básico con un proyectil por clic izquierdo.
 - Enemigos básicos, rápidos, tanques, minijefes y un jefe final.
 - Apariciones progresivas, persecución, colisiones y daño.
 - Invulnerabilidad temporal del personaje después de recibir daño.
@@ -47,7 +47,7 @@ Se busca un combate legible, controles que respondan de manera consistente y una
 | --- | --- | --- |
 | Movimiento | W, A, S y D | Desplazamiento por el mapa; puede realizarse mientras se dispara. |
 | Apuntado | Posición del cursor | Dirección desde la hechicera hacia el cursor en coordenadas del mundo. |
-| Ataque básico | Botón izquierdo del ratón | Solicita un disparo sujeto al intervalo entre ataques, el proyectil se dispara en la direccion hacia la posicion del mouse al momento de disparse, y sigue hasta chocar con un enemigo o superar un tiempo que se declare. La modalidad de pulsación o mantenimiento está pendiente de decisión. |
+| Ataque básico | Clic izquierdo del ratón | Lanza un proyectil hacia la posición del cursor al pulsar. |
 | Pausa y reanudación | Esc durante la partida | Alterna la pausa mientras la sesión siga en curso. |
 | Interfaz | Ratón | Permite activar botones y modificar los controles de volumen. |
 
@@ -79,7 +79,7 @@ La posición del cursor se convierte de coordenadas de ventana a coordenadas del
 
 Si esa diferencia es cero, no se normaliza: se conserva la última dirección válida. Al iniciar una partida deberá establecerse una dirección válida predeterminada.
 
-El intervalo entre disparos forma parte del requisito funcional 5. Combate debe actualizar el temporizador con `deltaTime` y permitir un disparo cuando llegue a cero. La duración del intervalo y su implementación están pendientes.
+La entrega conserva un disparo por pulsación y permite disparar de nuevo con el siguiente clic. Esta decisión de entrega difiere del intervalo previsto en el requisito funcional 5 del perfil aprobado. [D-013](Decisiones.md#d-013--conservar-un-disparo-por-clic-para-la-entrega)
 
 Cada proyectil almacena su posición, velocidad, daño, duración restante, radio de colisión y estado de actividad. Se desplaza según su velocidad y `deltaTime`, y se desactiva al agotar su duración o impactar contra un enemigo. Un proyectil básico causa daño a un solo enemigo y se consume al impactar.
 
@@ -172,14 +172,14 @@ El modelo y la lógica se podrán compilar y probar sin SFML. Posición, direcci
 | Control del juego | Gestionar el ciclo principal, las pantallas, la pausa, el inicio y el reinicio. Solicitar el registro al terminar la partida y coordinar las consultas desde el menú. |
 | Entrada | Interpretar teclado y ratón para obtener movimiento, apuntado y solicitud de ataque. Capturar el nombre para registrar o consultar partidas. |
 | Entidades y mapa | Actualizar jugador y enemigos, respetar límites y gestionar apariciones. |
-| Combate | Gestionar disparos, proyectiles, impactos, daño y temporizadores de ataque e invulnerabilidad. |
+| Combate | Gestionar disparos, proyectiles, impactos, daño y el temporizador de invulnerabilidad. |
 | Presentación | Actualizar cámara y animaciones y dibujar escenario, entidades, interfaz y resultados de las consultas del historial. |
 | Recursos y audio | Cargar y conservar recursos, reproducir música y efectos y aplicar los volúmenes. |
 | Configuración | Leer, validar y guardar las preferencias locales de audio. |
 | Historial (`Historial.h` y `Historial.cpp`) | Construir, guardar y leer los registros de partidas terminadas en `historial.dat`, ordenar la clasificación por tiempo y calcular estadísticas por jugador con C++ estándar. |
 
 
-Cada dato tendrá un responsable de actualización: por ejemplo, los temporizadores de ataque e invulnerabilidad pertenecen a combate y no deben reducirse también en entidades. El dibujo no modifica la salud, las apariciones ni el resultado.
+Cada dato tiene un responsable de actualización. Combate actualiza el temporizador de invulnerabilidad y Presentación dibuja el estado recibido.
 
 ### Estructuras principales
 
@@ -437,7 +437,6 @@ Estas cuestiones deben concretarse antes de implementar o validar su comportamie
 
 | Aspecto | Decisión necesaria |
 | --- | --- |
-| Entrada e intervalo de disparo | Definir la duración del intervalo y decidir entre pulsación individual y disparo sostenido. |
 | Mapa y cámara | Ajuste de las dimensiones provisionales y de la resolución tras las pruebas de partida. |
 | Balance | Atributos iniciales del jugador y enemigos, proyectiles e invulnerabilidad. |
 | Apariciones | Intervalos, cantidades, posiciones, número de minijefes y momento del jefe final. |

@@ -1,5 +1,15 @@
 # Mahou — Estado del proyecto
 
+## Sonido de disparo del 14 de diciembre de 2026
+
+El disparo usa `assets/audio/sfx/laserSmall_002.ogg`. En Windows, Ninja confirmó que la compilación estaba al día. Una prueba con el módulo de audio de SFML cargó el efecto de 344 ms, comprobó que inició la reproducción y verificó que poner Efectos en 0 conserva el volumen de Música. El código de Control llama al efecto al crear el proyectil. Queda pendiente escuchar la mezcla durante una partida.
+
+La entrega conserva un proyectil por clic izquierdo, sin intervalo adicional. [Decisión D-013](Decisiones.md#d-013--conservar-un-disparo-por-clic-para-la-entrega)
+
+## Prueba de música del 13 de diciembre de 2026
+
+Se conectó `assets/audio/music/Musica.mp3` como pista de fondo. En Windows, CMake y Ninja compilaron y enlazaron el juego. Una prueba con el módulo de audio y SFML confirmó que el MP3 abre, que su posición de reproducción avanza, que el bucle está habilitado y que se aplica el volumen seleccionado. Queda pendiente valorar cómo suena la pista durante una partida.
+
 ## Ajustes de audio del 11 de diciembre de 2026
 
 Ajustes ofrece dos barras de 0 a 100 desde el menú principal y desde Pausa. Cada clic actualiza el volumen y escribe ambos valores en `configuracion.dat`. Al abrir el juego, cada dato ausente o inválido toma el valor 70. Las rutas provisionales de música y disparo están documentadas en la [guía de configuración](configuracion.md).
@@ -13,7 +23,7 @@ Se contrastaron el perfil corregido aprobado y el código del Avance 1 en Window
 | Requisito o diferencia | Estado observado |
 | --- | --- |
 | Preferencias de volumen | Ajustes abre desde el menú y la pausa. El panel muestra el título y Volver. `Configuracion` declara 70 para música y efectos. Faltan los controles, la lectura, la validación, el guardado y la aplicación a la reproducción. |
-| Intervalo de disparo | El clic izquierdo crea un proyectil en partida activa. Falta aplicar el intervalo exigido por el perfil. |
+| Intervalo de disparo | El clic izquierdo crea un proyectil en partida activa. En ese corte, el código aún difería del intervalo previsto en el perfil. La decisión de entrega quedó registrada el 14 de diciembre. |
 | Balance provisional | En la primera oleada, el Anexo A indica 4 básicos, 3 tanques y 2 rápidos. El código agrega después 3 tanques y 5 rápidos. El minijefe tiene 40 puntos de vida en el código y 300 en el Anexo A. |
 | Menú principal | El código ofrece las cinco acciones del requerimiento funcional 1, incluidas las dos consultas. Queda por resolver el mínimo de seis indicado en el criterio de aprobación. |
 
@@ -82,7 +92,7 @@ El 20 de noviembre de 2026, `cmake --build build --parallel 4` regeneró la conf
 ## Próximo paso
 
 - Comprobar el recorrido completo del panel Ajustes desde el menú y desde la pausa, incluido el guardado y la reapertura del juego. [Diseño de las preferencias](diseno.md#preferencias-de-audio)
-- Implementar el intervalo de disparo y ajustar tiempos, cantidades y atributos tras probar las oleadas en partida.
+- Revisar tiempos, cantidades y atributos de las oleadas si las pruebas de partida requieren ajustes.
 - Incorporar las animaciones, la música y los efectos, y comprobar que la reproducción usa los volúmenes guardados.
 
 ## Corte para el Avance 1

@@ -55,7 +55,7 @@ Desde la raíz del proyecto, sigue el procedimiento de configuración, compilaci
 | Pausa y reanudación | Esc durante la partida |
 | Interacción con menús | Ratón |
 
-Esta tabla describe los controles del diseño vigente. Su disponibilidad debe confirmarse en el estado de implementación. La modalidad de disparo por pulsación o por mantenimiento del botón sigue pendiente de decisión.
+Cada clic izquierdo durante la partida lanza un proyectil. Mantener el botón pulsado no repite el disparo.
 
 ## Organización
 
@@ -84,5 +84,6 @@ Las propuestas de ampliación se conservan en [Diseño ampliado](docs/Referencia
 ## Recursos y créditos
 
 - Roboto, © 2011 The Roboto Project Authors. Licencia SIL Open Font License 1.1. [Fuente incluida](assets/fonts/Roboto.ttf) · [Licencia](assets/fonts/OFL.txt)
+- El efecto de disparo `laserSmall_002.ogg` proviene del paquete **Sci-Fi Sounds 1.0**, creado y distribuido por **Kenney**. La licencia incluida indica **CC0 1.0** y señala que el crédito es opcional. [Archivo de sonido](assets/audio/sfx/laserSmall_002.ogg) · [Licencia original del paquete](License.txt)
 
 Los recursos gráficos, fuentes, música y sonidos externos deberán registrar su autor, procedencia, licencia y atribución cuando se incorporen. Todavía no se declara una licencia general del proyecto ni un inventario de recursos externos verificado.

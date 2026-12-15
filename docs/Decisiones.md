@@ -117,6 +117,12 @@ Las entradas iniciales consolidan los acuerdos establecidos durante la preparaci
 
 El 11 de diciembre de 2026 se concretó el formato previsto en D-011. Cada clic guarda los dos volúmenes como enteros binarios de 32 bits en `configuracion.dat`, reemplazando el archivo mediante una escritura temporal. Ajustes aplica el cambio en el momento e informa si el guardado falla.
 
+## D-013 — Conservar un disparo por clic para la entrega
+
+**Estado:** vigente.
+
+El 14 de diciembre de 2026 se decidió entregar el disparo básico con un proyectil por clic y sin intervalo adicional. El requisito funcional 5 del perfil aprobado conserva la redacción original sobre el intervalo.
+
 ## Cuestiones todavía abiertas
 
-Quedan por concretar la modalidad y el intervalo de disparo, el balance de apariciones y el mínimo de opciones del menú principal. [Decisiones pendientes del diseño](diseno.md#14-decisiones-pendientes)
+Quedan por concretar el balance de apariciones y el mínimo de opciones del menú principal. [Decisiones pendientes del diseño](diseno.md#14-decisiones-pendientes)

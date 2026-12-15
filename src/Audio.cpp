@@ -4,8 +4,8 @@
 
 void iniciarAudio(Audio& audio, const Configuracion& configuracion)
 {
-    const char* rutaMusica = "assets/audio/musica/Musica.mp3";
-    const char* rutaDisparo = "assets/audio/disparo.wav";
+    const char* rutaMusica = "assets/audio/music/Musica.mp3";
+    const char* rutaDisparo = "assets/audio/sfx/laserSmall_002.ogg";
     std::error_code error;
     if (std::filesystem::exists(rutaDisparo, error) && audio.sonidoDisparo.loadFromFile(rutaDisparo))
         audio.disparo.emplace(audio.sonidoDisparo);

@@ -50,4 +50,4 @@ El juego carga `assets/fonts/Roboto.ttf` desde el directorio de trabajo. Al ejec
 
 Los archivos locales `historial.dat` y `configuracion.dat` se leen y guardan en el directorio de trabajo. [Persistencia y preferencias](diseno.md#10-preferencias-y-persistencia)
 
-El juego busca música en `assets/audio/musica.ogg` y un efecto de disparo en `assets/audio/disparo.wav`. Son rutas provisionales para los archivos que se incorporarán después. Mientras falte cualquiera de ellos, su reproducción queda inactiva y Ajustes sigue disponible.
+El juego reproduce en bucle `assets/audio/music/Musica.mp3` y usa `assets/audio/sfx/laserSmall_002.ogg` como efecto de disparo. Si falta alguno de estos recursos, su reproducción queda inactiva y Ajustes sigue disponible.
