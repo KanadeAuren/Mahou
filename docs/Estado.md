@@ -1,5 +1,13 @@
 # Mahou — Estado del proyecto
 
+## Situación actual
+
+El **Avance 1 está completado**. Su [corte técnico](#corte-para-el-avance-1) documenta el prototipo de movimiento, apuntado, disparo y combate. La versión actual incluye también oleadas programadas, minijefe y jefe final, pausa, resultados, historial y audio con volúmenes configurables. Las entidades todavía se muestran con figuras provisionales.
+
+En el código actual, el jugador se mueve a 500 unidades por segundo y el enemigo rápido a 850. El cupo es de 4 enemigos simultáneos. La primera oleada programa 9 rápidos, 3 tanques, 2 rápidos, 3 tanques y 5 rápidos, en ese orden. Las cinco oleadas se activan a los 0, 10, 30, 40 y 70 segundos de simulación. El contorno de la zona de generación tiene grosor cero.
+
+En Windows, `cmake --build build --parallel 4` terminó correctamente y Ninja informó que la compilación estaba al día. Los parámetros recientes de balance y presentación se revisaron en el código.
+
 ## Sonido de disparo del 14 de diciembre de 2026
 
 El disparo usa `assets/audio/sfx/laserSmall_002.ogg`. En Windows, Ninja confirmó que la compilación estaba al día. Una prueba con el módulo de audio de SFML cargó el efecto de 344 ms, comprobó que inició la reproducción y verificó que poner Efectos en 0 conserva el volumen de Música. El código de Control llama al efecto al crear el proyectil. Queda pendiente escuchar la mezcla durante una partida.
@@ -45,10 +53,12 @@ Revisión en Windows 11, desde PowerShell en `X:\Proyectos\Mahou`. El código re
 
 Las versiones, rutas y comandos están en [Configuracion.md](configuracion.md).
 
-## Estado actual del Avance 1
+## Comprobaciones anteriores de juego y navegación
+
+Este apartado registra una versión anterior a los controles de volumen y a los últimos ajustes de balance.
 
 - El juego abre el menú principal. Iniciar partida reinicia la sesión. Ajustes muestra su título y un botón para volver. Mejores partidas lista el historial por tiempo y Estadísticas por jugador consulta un nombre. El jugador se mueve con WASD dentro de la escena, apunta con el ratón y dispara un proyectil por cada clic izquierdo. Al perder el foco se detiene la simulación hasta recuperarlo. Esc alterna la pausa. El panel permite reanudar, abrir Configuración, reiniciar o salir al menú.
-- La partida activa cinco oleadas en los segundos 0, 10, 30, 40 y 50. La generación atiende las primeras apariciones pendientes cada 0,5 segundos, con hasta 30 intentos por turno y el límite actual de 10 enemigos simultáneos. Los enemigos persiguen al jugador y se retiran al agotar su vida.
+- En esa versión, la partida activaba cinco oleadas en los segundos 0, 10, 30, 40 y 50. La generación atendía las apariciones pendientes cada 0,5 segundos, con hasta 30 intentos por turno y un cupo de 10 enemigos simultáneos.
 - Los proyectiles causan 20 de daño al primer enemigo alcanzado y se retiran al impactar, tocar un borde o expirar a los 1,5 segundos. El jugador empieza con 100 puntos de vida. Un golpe por contacto del enemigo básico resta 20 y, si sobrevive, activa 1 segundo de invulnerabilidad.
 - La interfaz muestra la vida, el tiempo de simulación, la última oleada iniciada y los enemigos derrotados. La simulación se congela al llegar a cero de vida o derrotar al jefe. Sobre la escena aparece «DERROTA» o «VICTORIA», con el formulario de registro y un botón para volver al menú. La ventana sigue atendiendo el cierre.
 
@@ -89,15 +99,15 @@ El 20 de noviembre de 2026, `cmake --build build --parallel 4` regeneró la conf
 
 - El apuntado compiló y enlazó en Windows 11. En ejecución se observó el indicador rojo dentro del jugador, del lado del cursor. El caso del cursor sobre el centro se revisó en el código.
 
-## Próximo paso
+## Verificaciones para la defensa
 
 - Comprobar el recorrido completo del panel Ajustes desde el menú y desde la pausa, incluido el guardado y la reapertura del juego. [Diseño de las preferencias](diseno.md#preferencias-de-audio)
-- Revisar tiempos, cantidades y atributos de las oleadas si las pruebas de partida requieren ajustes.
-- Incorporar las animaciones, la música y los efectos, y comprobar que la reproducción usa los volúmenes guardados.
+- Completar una partida con el balance actual para comprobar la aparición del jefe, la victoria y el registro desde Resultados.
+- Escuchar la música y el disparo durante una partida y confirmar que responden a los volúmenes guardados.
 
 ## Corte para el Avance 1
 
-El 23 de noviembre de 2026 se comprobó que la compilación de CMake y Ninja estaba al día. Se volvió a compilar y ejecutar, sin SFML, una prueba de operaciones vectoriales, movimiento, persecución, impacto y daño por contacto. La prueba compara el daño con la vida máxima configurada, que ahora es 200.
+El 23 de noviembre de 2026 se comprobó que la compilación de CMake y Ninja estaba al día. Se volvió a compilar y ejecutar, sin SFML, una prueba de operaciones vectoriales, movimiento, persecución, impacto y daño por contacto. En ese corte, la vida máxima configurada era 200.
 
 El prototipo permite demostrar movimiento, apuntado, disparo, generación y persecución de enemigos, daño, invulnerabilidad y derrota. El modelo, las entidades y el combate usan tipos propios de C++. El controlador todavía usa SFML para la ventana, los eventos y el reloj. En ese corte, la generación era periódica. Las oleadas programadas se incorporaron después. La victoria se incorporó después. El guardado binario se incorporó después. Las consultas del historial se incorporaron después.
 

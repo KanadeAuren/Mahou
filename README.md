@@ -9,9 +9,9 @@ El diseño académico propone controlar a una hechicera con vista superior, desp
 
 ## Estado del proyecto
 
-El proyecto se encuentra en desarrollo. La descripción de este README corresponde al objetivo académico y no implica que todas las funciones estén implementadas.
+El **Avance 1 está completado**. La versión actual incorpora también oleadas programadas, jefe final, historial binario, pausa y ajustes de volumen con música y sonido de disparo.
 
-El funcionamiento comprobado, los problemas conocidos y la próxima tarea se registran en [Estado.md](docs/Estado.md).
+El funcionamiento comprobado y las verificaciones para la defensa se registran en [Estado.md](docs/Estado.md).
 
 ## Alcance académico
 
