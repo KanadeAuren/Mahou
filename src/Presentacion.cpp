@@ -394,7 +394,7 @@ Presentacion prepararPresentacion(const sf::RenderWindow& ventana, const Partida
 
     presentacion.perimetroGeneracion.setOrigin({radioGeneracion, radioGeneracion});
     presentacion.perimetroGeneracion.setFillColor(sf::Color::Transparent);
-    presentacion.perimetroGeneracion.setOutlineColor(sf::Color::Red);
+    presentacion.perimetroGeneracion.setOutlineColor(sf::Color::Transparent);
     presentacion.perimetroGeneracion.setOutlineThickness(2.f);
     presentacion.cuerpo.setOrigin({jugador.radio, jugador.radio});
     presentacion.indicador.setFillColor(sf::Color::Red);

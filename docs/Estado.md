@@ -2,6 +2,8 @@
 
 ## Situación actual
 
+Se compiló Mahou en modo `Release` para Windows x64 y se preparó `build-release/Mahou-Windows-x64.zip` con el ejecutable, las DLL y los recursos que carga el juego. En Windows se verificó la integridad de la extracción y se detectó la ventana «Mahou» al iniciar el ejecutable extraído con MSYS2 fuera de `PATH`. La prueba automatizada terminó el proceso tras no confirmar el cierre normal. Quedan pendientes la comprobación manual del cierre y el audio, y una prueba en otra PC.
+
 El **Avance 1 está completado**. Su [corte técnico](#corte-para-el-avance-1) documenta el prototipo de movimiento, apuntado, disparo y combate. La versión actual incluye también oleadas programadas, minijefe y jefe final, pausa, resultados, historial y audio con volúmenes configurables. Las entidades todavía se muestran con figuras provisionales.
 
 En el código actual, el jugador se mueve a 500 unidades por segundo y el enemigo rápido a 850. El cupo es de 4 enemigos simultáneos. La primera oleada programa 9 rápidos, 3 tanques, 2 rápidos, 3 tanques y 5 rápidos, en ese orden. Las cinco oleadas se activan a los 0, 10, 30, 40 y 70 segundos de simulación. El contorno de la zona de generación tiene grosor cero.

@@ -12,7 +12,7 @@ struct Jugador
     Vector2 posicion;
     Vector2 direccionApuntado{1.f, 0.f};
     float radio = 25.f;
-    float velocidad = 1000.f;
+    float velocidad = 500.f;
     int vidaMaxima = 100;
     int vidaActual = vidaMaxima;
     float tiempoInvulnerabilidad = 0.f;
@@ -53,7 +53,7 @@ struct Enemigo
 {
     static constexpr std::array<AtributosEnemigo, 5> atributosPorTipo{{
         { 90, 300.f, 20, 35.f},  // Basico
-        { 60, 450.f, 15, 25.f},  // Rapido
+        { 60, 500.f, 15, 25.f},  // Rapido
         {180, 180.f, 25, 45.f},  // Tanque
         {40, 220.f, 30, 55.f},   // Minijefe
         {600, 200.f, 40, 70.f}   // Jefe
@@ -101,11 +101,11 @@ struct Partida
     static constexpr std::size_t maxEnemigos = 10;
 
     static constexpr std::array<PlanificarOleada, 5> planOleadas{{
-        { 0.f, {{{TipoEnemigo::Basico, 4}, {TipoEnemigo::Tanque, 3} ,{TipoEnemigo::Rapido, 2}, {TipoEnemigo::Tanque, 3}, {TipoEnemigo::Rapido, 5}}}},
+        { 0.f, {{{TipoEnemigo::Rapido, 9}, {TipoEnemigo::Tanque, 3} ,{TipoEnemigo::Rapido, 2}, {TipoEnemigo::Tanque, 3}, {TipoEnemigo::Rapido, 5}}}},
         {10.f, {{{TipoEnemigo::Basico, 4}, {TipoEnemigo::Rapido, 3}}}},
         {30.f, {{{TipoEnemigo::Basico, 2}, {TipoEnemigo::Rapido, 2}, {TipoEnemigo::Tanque, 2}}}},
         {40.f, {{{TipoEnemigo::Minijefe, 1}}}},
-        {50.f, {{{TipoEnemigo::Jefe, 1}}}}
+        {70.f, {{{TipoEnemigo::Jefe, 1}}}}
     }};
 
     Vector2 tamanoEscenario;

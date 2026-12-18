@@ -51,3 +51,14 @@ El juego carga `assets/fonts/Roboto.ttf` desde el directorio de trabajo. Al ejec
 Los archivos locales `historial.dat` y `configuracion.dat` se leen y guardan en el directorio de trabajo. [Persistencia y preferencias](diseno.md#10-preferencias-y-persistencia)
 
 El juego reproduce en bucle `assets/audio/music/Musica.mp3` y usa `assets/audio/sfx/laserSmall_002.ogg` como efecto de disparo. Si falta alguno de estos recursos, su reproducción queda inactiva y Ajustes sigue disponible.
+
+## Distribución para Windows
+
+Desde la raíz del proyecto, compila la versión de distribución:
+
+    cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build build-release --parallel 4 --target Mahou
+
+Empaqueta `build-release/bin/Mahou.exe` junto con las DLL de MSYS2 UCRT64 que importa (`libgcc_s_seh-1.dll`, `libstdc++-6.dll` y `libwinpthread-1.dll`), los recursos de ejecución con sus rutas bajo `assets/` y los avisos de licencia. SFML está enlazada de forma estática.
+
+Adjunta `Mahou-Windows-x64.zip` en **Releases** de GitHub y selecciona el commit del código utilizado para compilarlo. Para jugar, extrae todo el ZIP y abre `Mahou.exe` desde la carpeta extraída.
